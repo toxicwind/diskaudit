@@ -58,8 +58,6 @@
             <ModifyPartition wcm:action="add">
               <Order>2</Order>
               <PartitionID>2</PartitionID>
-              <Format>NTFS</Format>
-              <Label>MSR</Label>
             </ModifyPartition>
             <ModifyPartition wcm:action="add">
               <Order>3</Order>
