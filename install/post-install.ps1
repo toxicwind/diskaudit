@@ -92,6 +92,29 @@ winget install --id gerardog.gsudo --accept-source-agreements --accept-package-a
 Log "Installing ASIO4ALL via winget..."
 winget install --id MichaelTippach.ASIO4ALL --accept-source-agreements --accept-package-agreements --silent
 
+# ── 2b. WINDOWS SECURITY / DEFENDER KILL ────────────────────────────────
+# Real, proven registry code from ionuttbara/windows-defender-remover.
+# Disables Defender AV, SmartScreen, Windows Security app, services, tasks.
+Step 2b "Windows Security / Defender kill"
+$dk = Join-Path $PSScriptRoot "defender-kill"
+if (Test-Path $dk) {
+    Get-ChildItem $dk -Filter *.reg | ForEach-Object {
+        Log "Applying $($_.Name)..."
+        reg import $_.FullName 2>&1 | Out-Null
+    }
+    # Remove Defender scheduled tasks (the .reg only clears cache entries)
+    Get-ScheduledTask -TaskPath "\Microsoft\Windows\Windows Defender\" -ErrorAction SilentlyContinue |
+        Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
+    # Disable Defender services (belt-and-suspenders on top of the .reg)
+    foreach ($svc in @("WinDefend","WdNisSvc","SecurityHealthService","wscsvc","Sense","WdBoot","WdFilter","WdNisDrv","SgrmBroker","SgrmAgent","MsSecCore","MsSecFlt","MsSecWfp","webthreatdefsvc","webthreatdefusersvc")) {
+        Set-Service -Name $svc -StartupType Disabled -ErrorAction SilentlyContinue
+        Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
+    }
+    Log "Windows Security / Defender disabled"
+} else {
+    Log "SKIP Defender kill: no defender-kill folder"
+}
+
 # ── 3. RESTORE ───────────────────────────────────────────────────────────
 Step 3 "Restore from $BackupDrive\QuickBackup"
 $qb = "$BackupDrive\QuickBackup"
