@@ -1,0 +1,14 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : Monday, November 16, 2026 11:25:00 PM
+   Source : F:\pics and videos\camera dump august 2022\
+     Dest : I:\Videos\camera dump august 2022\
+
+    Files : *.*
+	    
+  Options : *.* /NDL /NFL /DCOPY:DA /COPY:DAT /MOVE /J /NP /XO /MT:128 /R:3 /W:1 
+
+------------------------------------------------------------------------------

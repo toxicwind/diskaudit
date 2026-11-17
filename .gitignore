@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime state
+move_pid.txt
+server.log
+monitor.log
+
+# OS
+Thumbs.db
+.DS_Store

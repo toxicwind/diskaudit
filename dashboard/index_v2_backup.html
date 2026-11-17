@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disk State — Analysis Cockpit / Reinstall Plan</title>
+<style>
+:root[data-theme="dark"]{
+  --bg-body:#0B1120; --bg-card:#141B2D; --bg-sidebar:#141B2D; --bg-hover:#1C2438; --bg-muted:#1A2237;
+  --t-base:#F1F5F9; --t-muted:#94A3B8; --t-light:#64748B; --t-inverse:#0B1120;
+  --border:#222C42; --border-soft:#1A2237;
+  --primary:#60A5FA; --primary-light:#93C5FD; --primary-dark:#3B82F6; --primary-soft:#0F2847;
+  --success:#34D399; --success-soft:#0F2A20;
+  --warning:#FBBF24; --warning-soft:#2B1F08;
+  --danger:#F87171; --danger-soft:#2B1414;
+  --info:#38BDF8; --info-soft:#0D2232;
+  --purple:#A78BFA; --purple-soft:#1E1A2C;
+  --teal:#2DD4BF; --teal-soft:#0E2826;
+  --shadow-sm:0 1px 2px 0 rgb(0 0 0 / .4); --shadow-card:0 1px 3px 0 rgb(0 0 0 / .3); --shadow-lg:0 10px 15px -3px rgb(0 0 0 / .5);
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg-body);color:var(--t-base);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding:24px;max-width:1460px;margin:0 auto}
+h1{font-size:23px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--t-muted);font-size:13px;margin-top:3px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em;white-space:nowrap}
+.bad-ok{background:var(--success-soft);color:var(--success)}
+.bad-warn{background:var(--warning-soft);color:var(--warning)}
+.bad-bad{background:var(--danger-soft);color:var(--danger)}
+.bad-info{background:var(--info-soft);color:var(--info)}
+.bad-purple{background:var(--purple-soft);color:var(--purple)}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.hdr .lhs h1{display:flex;align-items:center;gap:10px}
+.hdr .rhs{text-align:right;font-size:12px;color:var(--t-muted)}
+.sec{margin-bottom:20px}
+.sec > h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--t-muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sec > h2::before{content:"";width:6px;height:14px;border-radius:3px;background:var(--primary)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card)}
+.card h3{font-size:12px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.02em}
+.metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.metric:last-child{border-bottom:none}
+.metric .k{color:var(--t-muted)}
+.metric .v{font-variant-numeric:tabular-nums;font-weight:600}
+.wide{grid-column:1/-1}
+.drives{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.drive{background:var(--bg-muted);border:1px solid var(--border-soft);border-radius:10px;padding:13px}
+.drive.os{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger-soft)}
+.drive.fast{border-color:var(--success)}
+.drive .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.drive .letter{font-weight:800;font-size:16px}
+.drive .phys{font-size:10px;color:var(--t-light);text-align:right}
+.drive .role{font-size:12px;color:var(--t-muted);margin:2px 0 8px}
+.bar{height:12px;background:var(--bg-body);border-radius:99px;overflow:hidden;display:flex}
+.bar>i{display:block;height:100%}
+.bar .used{background:var(--warning)} .bar .used.bad{background:var(--danger)} .bar .used.ok{background:var(--success)}
+.bar .free{background:var(--bg-hover)}
+.drive .nums{display:flex;justify-content:space-between;font-size:11px;color:var(--t-muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.bigpct{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--t-muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:6px 8px;border-bottom:1px solid var(--border-soft);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.num{text-align:right}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:6px;letter-spacing:.02em}
+.tag-os{background:var(--danger-soft);color:var(--danger)}
+.tag-fast{background:var(--success-soft);color:var(--success)}
+.tag-sata{background:var(--info-soft);color:var(--info)}
+.tag-hdd{background:var(--warning-soft);color:var(--warning)}
+.verdict{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--warning);border-radius:var(--radius);padding:18px}
+.verdict h3{font-size:15px;margin-bottom:8px}
+.verdict ol{margin:8px 0 0 20px;font-size:14px}
+.verdict li{margin:6px 0}
+.mermaid{border-radius:10px;background:#0b0b0b;padding:14px;overflow-x:auto}
+.mermaid svg{max-width:100%;height:auto}
+.callout{display:flex;gap:12px;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;font-size:14px}
+.callout .ico{font-size:20px;line-height:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.foot{color:var(--t-light);font-size:11px;text-align:center;margin-top:28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="lhs">
+    <h1>Disk State — Analysis Cockpit <span class="badge bad-warn">REINSTALL</span></h1>
+    <div class="sub">What's on the machine · what's actually broken · the one move that fixes it</div>
+  </div>
+  <div class="rhs">data <span id="ts" style="font-variant-numeric:tabular-nums"></span><br>hot-reload <span class="badge bad-ok">ON</span></div>
+</div>
+
+<div class="callout">
+  <div class="ico">⚠️</div>
+  <div><b>Short version:</b> nothing is physically broken. The machine has a monster GPU (RTX 5090), 96GB RAM, fast NVMe drives — all healthy. The problem: <b>Windows boots from the slowest NVMe (C:) and it's 93% full (34G free)</b>. That one fact produces every symptom — slowness, "broken" GPU feel, VST/Ableton lag. The fix is one move: <b>put the OS on the fast drive, leave his data intact.</b></div>
+</div>
+
+<div class="sec">
+  <h2>Drives — all 7, by load</h2>
+  <div class="drives" id="drives"></div>
+</div>
+
+<div class="sec">
+  <h2>Real drive health (SMART, elevated)</h2>
+  <div class="card wide" id="health"><div style="color:var(--t-muted)">loading…</div></div>
+</div>
+
+<div class="sec">
+  <h2>Hardware health (all checked live)</h2>
+  <div class="grid">
+    <div class="card"><h3>CPU <span class="badge bad-ok">OK</span></h3>
+      <div class="metric"><span class="k">Model</span><span class="v">i9-12900K · 16 cores</span></div>
+      <div class="metric"><span class="k">Load</span><span class="v">2%</span></div>
+    </div>
+    <div class="card"><h3>Memory <span class="badge bad-ok">OK</span></h3>
+      <div class="metric"><span class="k">Total</span><span class="v">96 GB DDR5</span></div>
+      <div class="metric"><span class="k">Used</span><span class="v">40 GB / 96</span></div>
+      <div class="bar" style="margin-top:6px"><i class="used ok" style="width:42%"></i><i class="free" style="width:58%"></i></div>
+      <div class="nums" style="display:flex;justify-content:space-between;font-size:11px;color:var(--t-muted);margin-top:4px"><span>42%</span><span>56 GB free</span></div>
+    </div>
+    <div class="card"><h3>GPU <span class="badge bad-ok">NOT BROKEN</span></h3>
+      <div class="metric"><span class="k">Model</span><span class="v">RTX 5090 · 32 GB</span></div>
+      <div class="metric"><span class="k">Temp</span><span class="v">35°C</span></div>
+      <div class="metric"><span class="k">Load</span><span class="v">0% · 79W/600W</span></div>
+      <div class="metric"><span class="k">Health</span><span class="v" style="color:var(--success)">Healthy</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>What's actually eating the disk</h2>
+  <div class="grid">
+    <div class="card"><h3>By category on C: (431 GB)</h3><div id="cpie"></div></div>
+    <div class="card"><h3>Biggest pain points</h3>
+      <div class="metric"><span class="k">AI models (.safetensors)</span><span class="v">39.8 GB</span></div>
+      <div class="metric"><span class="k">NVIDIA shader cache</span><span class="v">24.3 GB</span></div>
+      <div class="metric"><span class="k">pip / huggingface cache</span><span class="v">14.2 GB</span></div>
+      <div class="metric"><span class="k">installers (.msi/.cab)</span><span class="v">30.5 GB</span></div>
+      <div class="metric"><span class="k">.dll (installed software)</span><span class="v">54.2 GB</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>Reinstall plan — flow</h2>
+  <div class="card">
+    <pre class="mermaid">
+flowchart TD
+  A([START · nothing broken]) --> B{OS on the FAST drive?}
+  B -->|no · C: is slow + 93% full| C[Move 550G videos from F: to D:]
+  C --> D[Backup Firefox pw · .ssh · C:\dev to D:]
+  D --> E[Install fresh Windows on F: 980 PRO]
+  E --> F[OS on fast tier<br/>slow / gpu-feel / VST lag all fixed]
+  C -.family videos.-> H[(D: 3.7T archive · 850G free)]
+  D -.passwords+keys+src.-> H
+  B -->|sort of| G[leave C: alone · spare data drive]
+    </pre>
+    <div class="two" style="margin-top:14px">
+      <div class="card"><h3>Do</h3><ol style="margin-left:18px;font-size:13px">
+        <li>Move F:'s videos (550G) → D:</li>
+        <li>Copy Firefox profile + .ssh + C:\dev → D:</li>
+        <li>Fresh Windows on F: (980 PRO)</li>
+        <li>Leave C: untouched → spare data drive</li>
+      </ol></div>
+      <div class="card"><h3>Don't</h3><ol style="margin-left:18px;font-size:13px">
+        <li>Don't wipe C: — it holds all his projects/AI/music</li>
+        <li>Don't assume the GPU is broken — it isn't</li>
+        <li>Don't reinstall onto C: (slow drive, wipes his work)</li>
+      </ol></div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">disk-analysis cockpit · adminator dark tokens · mermaid + custom js · hot-reload · data from rust-dirstat</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+var DRIVES=[
+  ["C:",465,431,"Samsung 960 EVO NVMe","OS here · his projects + AI + music","bad",true,false],
+  ["E:",954,741,"1TB QLC SATA","games · music samples · downloads","warn",false,false],
+  ["F:",931,828,"Samsung 980 PRO NVMe","FAST · 550G home videos + games","warn",false,true],
+  ["I:",1907,1572,"Inland TN320 NVMe","Steam · his KEEP-FROM-C safe-stuff","warn",false,false],
+  ["J:",1907,1690,"Inland TN320 NVMe","Steam · WoW · Ableton","warn",false,false],
+  ["R:",954,528,"SanDisk 1T02 SATA","old Windows + old Users","ok",false,false],
+  ["D:",3726,2875,"WD Game Drive USB","archive · big storage · 850G free","ok",false,false]
+];
+function paintDrives(){
+  var el=document.getElementById('drives');el.innerHTML='';
+  DRIVES.forEach(function(d){
+    var used=d[2],tot=d[1],pct=Math.round(used/tot*100);
+    var cls=d[5]; var barcls=cls==='bad'?'used bad':(cls==='warn'?'used':'used ok');
+    var extra=(d[6]?' os':'')+(d[7]?' fast':'');
+    var dv=document.createElement('div');dv.className='drive'+extra;
+    dv.innerHTML=
+      '<div class="top"><span class="letter">'+d[0]+'</span><span class="phys">'+d[3]+'</span></div>'+
+      '<div class="role">'+d[4]+'</div>'+
+      '<div class="bar"><i class="'+barcls+'" style="width:'+pct+'%"></i><i class="free" style="width:'+(100-pct)+'%"></i></div>'+
+      '<div class="nums"><span class="bigpct">'+pct+'%</span><span>'+used+' / '+tot+' GB</span><span>'+(tot-used)+'G free</span></div>';
+    el.appendChild(dv);
+  });
+}
+paintDrives();
+
+var CPIE=[
+  ["Users\\Snacky (his home)",216,"#F87171"],
+  ["ProgramData (music/VSTs)",74,"#FBBF24"],
+  ["Program Files",58,"#60A5FA"],
+  ["Windows",51,"#34D399"],
+  ["Program Files (x86)",34,"#A78BFA"],
+  ["other (dev, pagefile, caches)",9,"#94A3B8"]
+];
+function paintC(){
+  var el=document.getElementById('cpie');
+  var total=CPIE.reduce(function(a,x){return a+x[1]},0);
+  var donut='<div style="flex:0 0 150px"><svg viewBox="0 0 42 42" width="150" height="150">';
+  var r=15.9155, c=2*Math.PI*r, off=0;
+  CPIE.forEach(function(x){var f=x[1]/total;
+    donut+='<circle r="'+r+'" cx="21" cy="21" fill="transparent" stroke="'+x[2]+'" stroke-width="6" stroke-dasharray="'+(f*c)+' '+c+'" stroke-dashoffset="'+(-off*c)+'" transform="rotate(-90 21 21)"/>';off+=f;});
+  donut+='<text x="21" y="21.5" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="6" font-weight="800">431G</text></svg></div>';
+  var list='<div style="flex:1;min-width:240px">';
+  CPIE.forEach(function(x){var p=Math.round(x[1]/total*100);
+    list+='<div class="metric"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+x[2]+';margin-right:6px"></span>'+x[0]+'</span><span class="v">'+x[1]+'G · '+p+'%</span></div>';});
+  list+='</div>';
+  el.innerHTML='<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">'+donut+list+'</div>';
+}
+paintC();
+
+var tags={"/dev/sda":"R:","/dev/sdb":"E:","/dev/sdc":"F:","/dev/sdd":"I:","/dev/sde":"J:","/dev/sdf":"C:","/dev/sdg":"D:"};
+function paintHealth(){
+  fetch('health.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(data){
+    var html='<table><thead><tr><th>Drive</th><th>Health</th><th>Temp</th><th>Wear (used)</th><th>Power-on h</th><th>Realloc</th><th>Pending</th></tr></thead><tbody>';
+    data.forEach(function(h){
+      var flag = (h.realloc&&+h.realloc>0)||(h.pending&&+h.pending>0);
+      html+='<tr><td><b>'+tags[h.dev]+'</b> <span class="tag '+(flag?'tag-bad':'tag-sata')+'">'+h.dev+'</span></td>'+
+        '<td><span class="badge bad-ok">'+h.health+'</span></td>'+
+        '<td>'+(h.tempC?h.tempC+'°C':'—')+'</td>'+
+        '<td>'+(h.wearPct?h.wearPct+'%':'—')+'</td>'+
+        '<td>'+(h.hours?h.hours:'—')+'</td>'+
+        '<td class="num">'+(h.realloc||'0')+'</td>'+
+        '<td class="num">'+(h.pending||'0')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    if(data.some(function(h){return (+h.realloc||0)>0||(+h.pending||0)>0;})){
+      html+='<div class="callout" style="margin-top:10px"><div class="ico">⚠️</div><div><b>D: (WD Game Drive) has 400 reallocated + 53 pending sectors</b> — a degrading spinning drive. Do NOT move the family videos onto it. Use F: (980 PRO, 0% wear) or another SSD as the staging target instead.</div></div>';
+    }
+    document.getElementById('health').innerHTML=html;
+  }).catch(function(){document.getElementById('health').innerHTML='<div style="color:var(--t-muted)">health.json not loaded</div>'});
+}
+paintHealth();
+
+mermaid.initialize({startOnLoad:true,theme:'dark',themeVariables:{darkMode:true,background:'#0b0b0b'}});
+
+(function(){
+  var last=0;
+  function stamp(){var t=new Date(last*1000);document.getElementById('ts').textContent=t.toLocaleString();}
+  async function poll(){
+    try{var r=await fetch('meta.json?cb='+Date.now());var j=await r.json();
+      if(last&&j.updated!==last){location.reload();return;}
+      if(!last){last=j.updated;stamp();}
+    }catch(e){}
+    setTimeout(poll,1500);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

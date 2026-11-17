@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disk State — Audit / Reinstall Plan</title>
+<style>
+:root[data-theme="dark"]{
+  --bg-body:#0B1120; --bg-card:#141B2D; --bg-sidebar:#141B2D; --bg-hover:#1C2438; --bg-muted:#1A2237;
+  --t-base:#F1F5F9; --t-muted:#94A3B8; --t-light:#64748B; --t-inverse:#0B1120;
+  --border:#222C42; --border-soft:#1A2237;
+  --primary:#60A5FA; --primary-light:#93C5FD; --primary-dark:#3B82F6; --primary-soft:#0F2847;
+  --success:#34D399; --success-soft:#0F2A20;
+  --warning:#FBBF24; --warning-soft:#2B1F08;
+  --danger:#F87171; --danger-soft:#2B1414;
+  --info:#38BDF8; --info-soft:#0D2232;
+  --purple:#A78BFA; --purple-soft:#1E1A2C;
+  --shadow-sm:0 1px 2px 0 rgb(0 0 0 / .4); --shadow-card:0 1px 3px 0 rgb(0 0 0 / .3); --shadow-lg:0 10px 15px -3px rgb(0 0 0 / .5);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg-body);color:var(--t-base);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;padding:24px;max-width:1400px;margin:0 auto}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t-muted);margin:0 0 12px}
+.sub{color:var(--t-muted);font-size:13px;margin-top:2px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em}
+.bad-ok{background:var(--success-soft);color:var(--success)}
+.bad-warn{background:var(--warning-soft);color:var(--warning)}
+.bad-bad{background:var(--danger-soft);color:var(--danger)}
+.bad-info{background:var(--info-soft);color:var(--info)}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.hdr .lhs h1{display:flex;align-items:center;gap:10px}
+.hdr .rhs{text-align:right;font-size:12px;color:var(--t-muted)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-bottom:16px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-card)}
+.card h3{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.metric:last-child{border-bottom:none}
+.metric .k{color:var(--t-muted)}
+.metric .v{font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:8px;background:var(--bg-muted);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+.bar > i{display:block;height:100%;border-radius:99px}
+.bar-warn > i{background:var(--warning)}
+.bar-bad > i{background:var(--danger)}
+.bar-ok > i{background:var(--success)}
+.bar-info > i{background:var(--info)}
+.pct{font-size:11px;color:var(--t-muted);text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--t-muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:6px 8px;border-bottom:1px solid var(--border-soft);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.num{text-align:right}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:6px;letter-spacing:.02em}
+.tag-os{background:var(--danger-soft);color:var(--danger)}
+.tag-fast{background:var(--success-soft);color:var(--success)}
+.tag-sata{background:var(--info-soft);color:var(--info)}
+.tag-hdd{background:var(--warning-soft);color:var(--warning)}
+.verdict{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--warning);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.verdict h3{font-size:15px;margin-bottom:8px}
+.verdict ol{margin:8px 0 0 20px;font-size:14px}
+.verdict li{margin:6px 0}
+.wide{grid-column:1/-1}
+.foot{color:var(--t-light);font-size:11px;text-align:center;margin-top:28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="lhs">
+    <h1>Disk State <span class="badge bad-warn">REINSTALL PLANNING</span></h1>
+    <div class="sub">Full audit — Snacky's machine · 7 drives · live hardware health</div>
+  </div>
+  <div class="rhs">
+    data captured <span id="ts"></span><br>
+    hot-reload <span class="badge bad-ok">ON</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>CPU <span class="badge bad-ok">OK</span></h3>
+    <div class="metric"><span class="k">Model</span><span class="v">i9-12900K · 16 cores</span></div>
+    <div class="metric"><span class="k">Load</span><span class="v">2%</span></div>
+  </div>
+  <div class="card">
+    <h3>Memory <span class="badge bad-ok">OK</span></h3>
+    <div class="metric"><span class="k">Total</span><span class="v">96 GB DDR5</span></div>
+    <div class="metric"><span class="k">Used</span><span class="v">40 GB / 96</span></div>
+    <div class="bar bar-ok"><i style="width:42%"></i></div>
+    <div class="pct">42% used · 56 GB free</div>
+  </div>
+  <div class="card">
+    <h3>GPU <span class="badge bad-ok">OK — NOT BROKEN</span></h3>
+    <div class="metric"><span class="k">Model</span><span class="v">RTX 5090 · 32 GB</span></div>
+    <div class="metric"><span class="k">Temp</span><span class="v">35°C</span></div>
+    <div class="metric"><span class="k">Load</span><span class="v">0% · 79W/600W</span></div>
+    <div class="metric"><span class="k">Health</span><span class="v" style="color:var(--success)">Healthy</span></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card wide">
+    <h3>Drives</h3>
+    <table>
+      <thead><tr><th>Letter</th><th>Size</th><th>Used</th><th class="num">Free</th><th class="num">Use</th><th>Physical</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><b>C:</b></td><td>465G</td><td>431G</td><td class="num"><b style="color:var(--danger)">34G</b></td><td class="num">93%</td><td>Samsung 960 EVO NVMe</td><td><span class="tag tag-os">OS · FULL</span></td></tr>
+        <tr><td><b>E:</b></td><td>954G</td><td>741G</td><td class="num">213G</td><td class="num">78%</td><td>1TB QLC SATA</td><td><span class="tag tag-sata">games · music · dl</span></td></tr>
+        <tr><td><b>F:</b></td><td>931G</td><td>828G</td><td class="num">104G</td><td class="num">89%</td><td>Samsung 980 PRO NVMe</td><td><span class="tag tag-fast">FAST · 550G videos</span></td></tr>
+        <tr><td><b>I:</b></td><td>1.9T</td><td>1.5T</td><td class="num">335G</td><td class="num">82%</td><td>Inland TN320 NVMe</td><td><span class="tag tag-info">Steam · "KEEP FROM C"</span></td></tr>
+        <tr><td><b>J:</b></td><td>1.9T</td><td>1.7T</td><td class="num">218G</td><td class="num">89%</td><td>Inland TN320 NVMe</td><td><span class="tag tag-info">Steam · WoW · Ableton</span></td></tr>
+        <tr><td><b>R:</b></td><td>954G</td><td>528G</td><td class="num">425G</td><td class="num">55%</td><td>SanDisk 1T02 SATA</td><td><span class="tag tag-sata">old Windows + Users</span></td></tr>
+        <tr><td><b>D:</b></td><td>3.7T</td><td>2.9T</td><td class="num">851G</td><td class="num">77%</td><td>WD Game Drive</td><td><span class="tag tag-hdd">USB HDD · archive</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="verdict">
+  <h3>Diagnosis — the install isn't broken, the layout is</h3>
+  <ol>
+    <li><b>OS boots from the slow, 93%-full drive (C:).</b> A boot drive with 34G free thrashes, fails updates, and gives the "everything feels broken/slow" symptom you're seeing.</li>
+    <li><b>The "broken GPU / laggy VSTs" is a disk problem, not hardware.</b> The 5090 idles at 0% — the bottleneck is the music samples reading from slow SATA drives. Every complaint shares one cause.</li>
+    <li><b>Nothing is physically wrong.</b> CPU idle, RAM fine, all 7 drives report healthy, GPU cool and detected.</li>
+  </ol>
+</div>
+
+<div class="grid">
+  <div class="card wide">
+    <h3>The plan — fresh Windows on the FAST drive, old drive preserved</h3>
+    <table>
+      <thead><tr><th>Step</th><th>Action</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Move 550G of videos from F: → D: (archive drive)</td><td>Frees the fast drive; videos are the only irreplaceable data</td></tr>
+        <tr><td>2</td><td>Back up Firebase-profile + .ssh + C:\dev to D:</td><td>Passwords, keys, source — the irreplaceable small stuff</td></tr>
+        <tr><td>3</td><td>Install fresh Windows on F: (980 PRO, PCIe 4.0)</td><td>OS finally on the fast tier — cures all the "slow/broken" symptoms</td></tr>
+        <tr><td>4</td><td>Leave C: completely untouched</td><td>His projects/AI/music survive — it becomes a spare data drive</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="foot">generated for the reinstall plan · adminator dark tokens · poll hot-reload</div>
+
+<script>
+(function(){
+  var last=0;
+  function stamp(){var t=(last?new Date(last*1000):new Date());document.getElementById('ts').textContent=t.toLocaleString();}
+  async function poll(){
+    try{
+      var r=await fetch('meta.json?cb='+Date.now());
+      var j=await r.json();
+      if(last && j.updated!==last){location.reload();return;}
+      if(!last){last=j.updated;stamp();}
+    }catch(e){}
+    setTimeout(poll,1500);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

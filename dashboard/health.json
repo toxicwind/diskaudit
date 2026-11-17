@@ -1,0 +1,93 @@
+[
+  {
+    "dev": "/dev/sda",
+    "name": "SanDisk 1T02",
+    "bus": "SATA SSD",
+    "health": "PASSED",
+    "tempC": "",
+    "wearPct": "",
+    "hours": "28951",
+    "realloc": "0",
+    "pending": "0",
+    "loadCycles": "",
+    "errEntries": ""
+  },
+  {
+    "dev": "/dev/sdb",
+    "name": "1TB QLC SATA SSD",
+    "bus": "SATA SSD",
+    "health": "PASSED",
+    "tempC": "",
+    "wearPct": "",
+    "hours": "26044",
+    "realloc": "0",
+    "pending": "0",
+    "loadCycles": "",
+    "errEntries": ""
+  },
+  {
+    "dev": "/dev/sdc",
+    "name": "Samsung 980 PRO 1TB",
+    "bus": "NVMe",
+    "health": "PASSED",
+    "tempC": "39",
+    "wearPct": "0",
+    "hours": "25794",
+    "realloc": "",
+    "pending": "",
+    "loadCycles": "",
+    "errEntries": "0"
+  },
+  {
+    "dev": "/dev/sdd",
+    "name": "Inland TN320",
+    "bus": "NVMe",
+    "health": "PASSED",
+    "tempC": "33",
+    "wearPct": "1",
+    "hours": "25740",
+    "realloc": "",
+    "pending": "",
+    "loadCycles": "",
+    "errEntries": "0"
+  },
+  {
+    "dev": "/dev/sde",
+    "name": "Inland TN320",
+    "bus": "NVMe",
+    "health": "PASSED",
+    "tempC": "33",
+    "wearPct": "0",
+    "hours": "25885",
+    "realloc": "",
+    "pending": "",
+    "loadCycles": "",
+    "errEntries": "0"
+  },
+  {
+    "dev": "/dev/sdf",
+    "name": "Samsung 960 EVO 500GB",
+    "bus": "NVMe",
+    "health": "PASSED",
+    "tempC": "35",
+    "wearPct": "17",
+    "hours": "28668",
+    "realloc": "",
+    "pending": "",
+    "loadCycles": "",
+    "errEntries": "17956"
+  },
+  {
+    "dev": "/dev/sdg",
+    "name": "WD Game Drive 3.7T",
+    "bus": "USB HDD",
+    "health": "PASSED",
+    "tempC": "",
+    "wearPct": "",
+    "hours": "32401",
+    "realloc": "400",
+    "pending": "53",
+    "loadCycles": "840898",
+    "errEntries": ""
+  }
+]

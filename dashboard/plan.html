@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Plan — fresh Windows, videos safe, nothing lost</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="l"><h1>Full Plan</h1><span class="badge">Reinstall · step by step</span></div>
+    <div class="r"><a href="index.html?v=3" style="color:var(--blue);text-decoration:underline;font-size:12px">← dashboard</a></div>
+  </div>
+
+  <div class="plan-hero">
+    <h1>Fresh Windows on the fast drive. His stuff stays untouched.</h1>
+    <div class="sub">RTX 5090 · 96 GB RAM · i9-12900K. The machine is a monster — it only <b>feels</b> slow because Windows boots from the slowest, fullest drive (C: 960 EVO, 93% full, 17% wear). The fix is a clean install on the <b>980 PRO</b> (0% wear, 89% full with 550 G of videos that move off first). Nothing is deleted. Every folder he made is treated as his brain-map.</div>
+  </div>
+
+  <!-- PHASE 0 -->
+  <div class="phase">
+    <h2>Phase 0 — the one decision (A1)</h2>
+    <p class="note">Everything else is mechanical. This is the only thing that needs his call.</p>
+    <div class="decision">
+      <b>Drive letters after the reinstall</b>
+      <ul>
+        <li><b>F: (980 PRO, 931G, 0% wear)</b> → becomes the new <b>C:</b> — fresh Windows, fast boot.</li>
+        <li><b>C: (960 EVO, 465G, 17% wear)</b> → gets a new letter, keeps AI models / music / projects. Nothing wiped.</li>
+        <li><b>Videos</b> move off F: before it becomes C: — split across <b>R: + E:</b> (or a new drive). <b class="warn">NOT D:</b></li>
+        <li><b>I: (1.9T)</b> keeps "STUFF TO KEEP FROM C" (96 G) · <b>J: (1.9T)</b> keeps Steam / WoW / Ableton (hardcoded paths).</li>
+        <li><b>R: (954G, 55% free)</b> = backup destination + old Windows/Users.</li>
+        <li><b>D: (3.7T WD HDD)</b> — <b class="warn">degrading (400 realloc + 53 pending). No videos here.</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <h2>Phase 1 — protect the videos (A5)</h2>
+    <p class="note">550 G of home videos on F: — the irreplaceable family archive. Move before anything else.</p>
+    <div class="decision">
+      <b>What's there (verified live on F:)</b>
+      <ul>
+        <li><b>5,840 files · ~550 GB</b> in "pics and videos".</li>
+        <li><b>.MOV</b> iPhone videos (largest) · <b>.HEIC</b> iPhone photos · <b>.PNG</b> exports · <b>.JPG</b> · <b>.AAE</b> sidecars (~4 KB) · <b>.MP4</b> screen recordings.</li>
+        <li>iPhone <b>Live Photos</b> = HEIC+MOV pairs + AAE sidecars; <b>IMG_E*</b> = edited versions; duplicates like <b>IMG_2558 (1).MOV</b>.</li>
+        <li>Largest subfolder: <b>camera dump august 2022 = 397.2 GB</b>; single largest file <b>IMG_0874 (2).MOV = 34.4 GB</b>.</li>
+        <li>Top files: IMG_0874 (2).MOV 34.4G · IMG_8730.MOV 10.9G · IMG_9952.MOV 10.4G · IMG_9951.MOV 7.6G · IMG_9734.MOV 6.6G.</li>
+      </ul>
+    </div>
+    <div class="decision">
+      <b>Where they go</b>
+      <ul>
+        <li>No single drive has 551 G free (I: 335G · J: 218G · E: 213G · R: 425G). <b class="warn">D: has 851G but is degrading — do not use.</b></li>
+        <li>Split across <b>R: (425G free)</b> + <b>E: (213G free)</b> = 638 G — fits with room.</li>
+        <li>Or buy one 2 TB SSD and keep the archive whole. <b>Recommendation: split R:+E: now, no purchase needed.</b></li>
+        <li>Use <b>robocopy /MT:128 /J</b> for the big .MOV files, <b>FastCopy</b> for the many small files — both already installed.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <h2>Phase 2 — back up irreplaceables (B2)</h2>
+    <p class="note">The small stuff that can't be rebuilt. Copy to R: before touching the OS.</p>
+    <div class="decision">
+      <b>What to copy</b>
+      <ul>
+        <li><b>Firefox profile</b> (5.4 GB) — passwords + bookmarks.</li>
+        <li><b>SSH keys</b> (~/.ssh) and any <b>GPG</b> keys.</li>
+        <li><b>C:\dev</b> — his projects (uncommitted work).</li>
+        <li><b>AppData</b> — only the configs that matter (B3), not the 24 GB of caches.</li>
+        <li>R:\QuickBackup already holds irreplaceables — extend it, don't duplicate.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <h2>Phase 3 — install fresh Windows (A7)</h2>
+    <p class="note">Clean OS on the fast drive. This is the whole point.</p>
+    <div class="decision">
+      <b>Steps</b>
+      <ul>
+        <li>Confirm videos are off F: and irreplaceables are on R:.</li>
+        <li>Boot the Windows installer, install to the <b>980 PRO</b> (the drive that was F:).</li>
+        <li>Old C: (960 EVO) stays untouched — his projects, AI models, music all still there under a new letter.</li>
+        <li>Reinstall drivers (NVIDIA for the 5090), then point Steam / WoW / Ableton at their existing libraries on I: / J:.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <h2>Phase 4 — old C: becomes spare storage</h2>
+    <div class="decision">
+      <b>Nothing deleted</b>
+      <ul>
+        <li>The 960 EVO keeps every folder he made — AI models, music, projects.</li>
+        <li>Once booted from the 980 PRO, the old C: is just another drive. Optionally clean the 24 GB shader cache + 30 GB installers later — safe, but his call.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">audited with rust-dirstat · SMART via smartmontools · all data real · nothing deleted · hot-reload</p>
+</div>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>

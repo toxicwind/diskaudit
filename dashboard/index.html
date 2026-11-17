@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disk State — verdict · mess · drives · plan</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="l"><h1>Disk State</h1><span class="badge">Reinstall planning</span></div>
+    <div class="r"><span class="dot"></span> live · hot-reload · all drives scanned</div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="hero">
+    <h1>Nothing is broken. The layout is.</h1>
+    <div class="sub">RTX 5090 · 96 GB RAM · i9-12900K — a monster machine that feels slow because <b>Windows boots from the slowest, fullest drive in the box</b>. Every symptom ("it's slow", "GPU broken", "Ableton lags") is one cause.</div>
+    <div class="decl">Verdict — fresh Windows on the fast drive. His stuff stays untouched.</div>
+  </div>
+
+  <!-- REAL MESS -->
+  <div class="sec">
+    <h2>What's actually eating C: (431 / 465 GB)</h2>
+    <div class="pain">
+      <div class="pn dead"><div class="gb">39.8 GB</div><div class="lbl">AI models (.safetensors) — stable-diffusion, krita</div></div>
+      <div class="pn dead"><div class="gb">30.5 GB</div><div class="lbl">installers (.msi / .cab) — update caches</div></div>
+      <div class="pn dead"><div class="gb">24.3 GB</div><div class="lbl">NVIDIA shader cache (.nvph) — <b>safe to delete</b></div></div>
+      <div class="pn dead"><div class="gb">14.2 GB</div><div class="lbl">pip / huggingface cache</div></div>
+      <div class="pn"><div class="gb">5.4 GB</div><div class="lbl">Firefox profile — passwords + bookmarks</div></div>
+      <div class="pn"><div class="gb">216 GB</div><div class="lbl">Users\Snacky — his projects, AI, music</div></div>
+    </div>
+  </div>
+
+  <div class="call amber" style="margin-top:12px">
+    <div class="ico">🧩</div>
+    <div><b>The smoking gun — his half-finished cleanup</b><p>On C:\ root: <b>folder_relocator.py + move.py + move_audit.log</b> — a script he wrote to move stuff off C:, ran ~20×, abandoned. On I: a folder named <b>"STUFF TO KEEP FROM C"</b> (96 G). It's a migration he started and walked away from — not random chaos. Treat his folders as his brain-map; don't delete them.</p></div>
+  </div>
+
+  <!-- DRIVES -->
+  <div class="sec">
+    <h2>All seven drives</h2>
+    <table>
+      <thead><tr><th>Letter</th><th>Size</th><th>Used</th><th class="num">Free</th><th class="num">Use</th><th>Drive</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><b>F:</b></td><td>931G</td><td>828G</td><td class="num">104G</td><td class="num">89%</td><td class="mono">980 PRO NVMe</td><td><span class="tag tg-green">FAST · has 550G videos</span></td></tr>
+        <tr><td><b>C:</b></td><td>465G</td><td>431G</td><td class="num" style="color:var(--red)">34G</td><td class="num">93%</td><td class="mono">960 EVO NVMe</td><td><span class="tag tg-red">OS · FULL</span></td></tr>
+        <tr><td><b>I:</b></td><td>1.9T</td><td>1.5T</td><td class="num">335G</td><td class="num">82%</td><td class="mono">Inland NVMe</td><td><span class="tag tg-blue">Steam · KEEP-FROM-C</span></td></tr>
+        <tr><td><b>J:</b></td><td>1.9T</td><td>1.7T</td><td class="num">218G</td><td class="num">89%</td><td class="mono">Inland NVMe</td><td><span class="tag tg-blue">Steam · WoW · Ableton</span></td></tr>
+        <tr><td><b>E:</b></td><td>954G</td><td>741G</td><td class="num">213G</td><td class="num">78%</td><td class="mono">1TB QLC SATA</td><td><span class="tag tg-amber">games · music · dl</span></td></tr>
+        <tr><td><b>R:</b></td><td>954G</td><td>528G</td><td class="num">425G</td><td class="num">55%</td><td class="mono">SanDisk SATA</td><td><span class="tag tg-blue">old Windows + Users</span></td></tr>
+        <tr><td><b>D:</b></td><td>3.7T</td><td>2.9T</td><td class="num">851G</td><td class="num">77%</td><td class="mono">WD USB HDD</td><td><span class="tag tg-red">DEGRADING</span></td></tr>
+      </tbody>
+    </table>
+    <div class="call red" style="margin-top:12px"><div class="ico">⚠️</div><div><b>D: (WD Game Drive) is degrading</b><p>400 reallocated + 53 pending sectors. Do NOT stage the family videos there — it could lose them.</p></div></div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="sec">
+    <h2>The plan — four steps, one decision</h2>
+    <div class="steps">
+      <div class="step amber"><div class="n">1</div><h4>Protect the videos</h4><p>550 G of home videos on F: move to archive before anything else.</p><span class="dst">F: → archive</span></div>
+      <div class="step"><div class="n">2</div><h4>Back up irreplaceables</h4><p>Firefox passwords, SSH keys, C:\dev — the un-rebuildable small stuff.</p><span class="dst">→ safe copy</span></div>
+      <div class="step"><div class="n">3</div><h4>Install fresh Windows</h4><p>Clean OS on the 980 PRO. Fast drive, room to breathe.</p><span class="dst">→ F: becomes C:</span></div>
+      <div class="step"><div class="n">4</div><h4>Old C: = spare storage</h4><p>His projects, AI models, music all still there. Nothing deleted.</p><span class="dst">C: preserved</span></div>
+    </div>
+    <div class="two" style="margin-top:14px">
+      <div class="col"><h3>Do</h3><div class="call green" style="border:none;padding:10px 12px"><div class="ico">🔑</div><div><b>Fast move</b><p>robocopy /MT:128 /J (videos) · FastCopy (many small files) — both installed.</p></div></div></div>
+      <div class="col"><h3>Don't</h3><div class="call red" style="border:none;padding:10px 12px"><div class="ico">🛑</div><div><b>Videos → D:</b><p>D: is degrading. Stage them on R: + E: or another SSD instead.</p></div></div></div>
+    </div>
+    <div style="margin-top:14px"><a href="plan.html?v=3" style="color:var(--blue);text-decoration:underline;font-size:13px">→ Full plan page (A1 layout, A5 videos, B2 move audit, B3 AppData)</a></div>
+  </div>
+
+  <!-- MODELS & DIRECTION -->
+  <div class="sec">
+    <h2>Models &amp; direction</h2>
+    <div class="two" style="margin-top:0">
+      <div class="col">
+        <h3>Routing — only default is deepseek</h3>
+        <div style="font-size:12px;color:var(--tm);line-height:1.8">
+          <b class="mono" style="color:var(--t)">default</b> deepseek-v4-flash (fi)<br>
+          <b class="mono" style="color:var(--t)">smol · plan · commit · task · advisor · tiny</b> qwen3.6-35b (fi)<br>
+          <b class="mono" style="color:var(--t)">slow</b> nemotron-3.5-lightning-30b (nv) · <b class="mono" style="color:var(--t)">vision</b> super-vl-120b (nv)<br>
+          <span class="tag tg-green">all live-tested</span> <a href="/bench.html" style="margin-left:6px">full benchmark →</a>
+        </div>
+      </div>
+      <div class="col">
+        <h3>Where we're going</h3>
+        <div style="font-size:12px;color:var(--tm);line-height:1.8">
+          Backup <span class="tag tg-green">done</span> · omp stack <span class="tag tg-green">done</span> · D: <span class="tag tg-red">degrading (verified)</span><br>
+          Next: <b>A1</b> drive layout → <b>A5</b> videos → <b>A7</b> fresh Windows on the fast drive, old C: preserved.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO / GOALS -->
+  <div class="sec">
+    <h2>Goals — live from TODO.md</h2>
+    <div id="todo" style="font-size:13px"></div>
+  </div>
+
+  <!-- LIVE TRANSFER -->
+  <div class="sec">
+    <h2>Live — moving 550 GB off F: → R: + E:</h2>
+    <div style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 22px">
+      <div id="livesum" style="font:700 15px var(--mono);color:var(--green);margin-bottom:12px">starting…</div>
+      <div id="livebar" style="height:12px;border-radius:99px;background:var(--mut);overflow:hidden;margin-bottom:16px"><i id="livefill" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .5s"></i></div>
+      <div id="livefolders"></div>
+      <div id="livetail" style="font-size:11px;color:var(--tm);margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="sec">
+    <h2>Drive health — real SMART readings</h2>
+    <div class="health" id="health"></div>
+  </div>
+
+  <p class="foot">audited with rust-dirstat · SMART via smartmontools · all data real · hot-reload · single-screen build</p>
+</div>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : Monday, November 16, 2026 11:35:28 PM
+   Source : F:\pics and videos\camera dump august 2022\
+     Dest : R:\Videos\camera dump august 2022\
+
+    Files : @missing_files.txt
+	    
+  Options : /NDL /NFL /DCOPY:DA /COPY:DAT /NP /MT:128 /R:3 /W:1 
+
+------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------
+
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :         1         1         1         0         0         0
+   Files :         0         0         0         0         0         0
+   Bytes :         0         0         0         0         0         0
+   Times :   0:00:00   0:00:00                       0:00:00   0:00:00
+   Ended : Monday, November 16, 2026 11:35:28 PM
+

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Models — benchmark &amp; routing</title>
+<style>
+:root{--bg:#0B1120;--bg2:#0e1626;--card:#141B2D;--hover:#1C2438;--mut:#1A2237;
+--t:#F1F5F9;--tm:#94A3B8;--tl:#5b6b85;--bd:#222C42;--bds:#1A2237;
+--blue:#60A5FA;--bs:#0F2847;--green:#34D399;--gs:#0c241a;
+--amber:#FBBF24;--as:#2b2006;--red:#F87171;--rs:#2b1414;
+--mono:ui-monospace,'Cascadia Code',Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 30px 60px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.hdr h1{font-size:18px;font-weight:800}
+.hdr .badge{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--bs);color:var(--blue)}
+a{color:var(--blue);text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.sec h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tm);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mcard{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.mcard .id{font:700 14px var(--mono);color:var(--t)}
+.mcard .prov{font-size:11px;color:var(--tl);margin-top:2px}
+.mcard .role{font-size:11px;color:var(--blue);margin-top:6px}
+.mcard .row{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bds);font-size:12px;margin-top:8px}
+.mcard .row .k{color:var(--tm)}.mcard .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:.03em}
+.tg-green{background:var(--gs);color:var(--green)}.tg-red{background:var(--rs);color:var(--red)}.tg-amber{background:var(--as);color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--tm);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:8px 10px;border-bottom:1px solid var(--bds);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.num{text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--mut);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.foot{color:var(--tl);font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><h1>Models — benchmark &amp; routing</h1><div class="badge" style="margin-top:6px">live-tested 2026-11-16</div></div>
+    <a href="/">← main board</a>
+  </div>
+
+  <div class="sec">
+    <h2>Speed &amp; capability — real tool-call round trip (write + read)</h2>
+    <div class="grid" id="cards"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Role routing (only default = deepseek)</h2>
+    <table>
+      <thead><tr><th>Role</th><th>Model</th><th>Provider</th></tr></thead>
+      <tbody id="roles"></tbody>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h2>Retry / fallback — freeinference 1-concurrent limit</h2>
+    <div id="retry"></div>
+  </div>
+
+  <p class="foot">bench.json · served by the same hot-reload server · all numbers from live runs, not the catalog</p>
+</div>
+
+<script>
+var ROLES=[
+ ["default","deepseek-v4-flash","freeinference"],
+ ["smol","qwen3.6-35b","freeinference"],
+ ["slow","nemotron-3.5-lightning-30b-a3b","nvidia"],
+ ["plan","qwen3.6-35b","freeinference"],
+ ["commit","qwen3.6-35b","freeinference"],
+ ["vision","nemotron-3.5-super-vl-120b-a12b","nvidia"],
+ ["task","qwen3.6-35b","freeinference"],
+ ["advisor","qwen3.6-35b","freeinference"],
+ ["tiny","qwen3.6-35b","freeinference"]
+];
+fetch('bench.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(d){
+  var cards=document.getElementById('cards');
+  d.models.forEach(function(m){
+    var c=m.status==='ok'?'tg-green':'tg-red';
+    var speed=m.wall_ms? (m.wall_ms/1000).toFixed(1)+'s' : '—';
+    var pct=Math.min(100, Math.round((m.wall_ms||10000)/10000*100));
+    cards.insertAdjacentHTML('beforeend',
+      '<div class="mcard"><div class="id">'+m.id+'</div><div class="prov">'+m.provider+'</div>'+
+      '<div class="role">'+m.role+'</div>'+
+      '<div class="row"><span class="k">Status</span><span class="tag '+c+'">'+m.status+'</span></div>'+
+      '<div class="row"><span class="k">Round-trip</span><span class="v">'+speed+'</span></div>'+
+      '<div class="row"><span class="k">Speed</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+      '<div class="row"><span class="k">Capability</span><span style="color:var(--tm);font-size:11px">'+m.capability+'</span></div>'+
+      '</div>');
+  });
+  var roles=document.getElementById('roles');
+  ROLES.forEach(function(r){
+    roles.insertAdjacentHTML('beforeend','<tr><td><b>'+r[0]+'</b></td><td class="mono">'+r[1]+'</td><td>'+r[2]+'</td></tr>');
+  });
+  var rt=document.getElementById('retry');
+  rt.innerHTML='<div class="mcard" style="max-width:640px">'+
+    '<div class="row"><span class="k">rateLimitWalksChain</span><span class="v">'+d.retry.rateLimitWalksChain+'</span></div>'+
+    '<div class="row"><span class="k">fallbackOn</span><span class="v">'+d.retry.fallbackOn+'</span></div>'+
+    '<div class="row"><span class="k">modelFallback</span><span class="v">'+d.retry.modelFallback+'</span></div>'+
+    '<div class="row"><span class="k">revert</span><span class="v">'+d.retry.fallbackRevertPolicy+'</span></div>'+
+    '<div class="row"><span class="k">chains</span><span style="color:var(--tm);font-size:11px">'+d.retry.chains+'</span></div>'+
+    '</div>';
+}).catch(function(){document.getElementById('cards').textContent='bench.json not found';});
+</script>
+</body>
+</html>

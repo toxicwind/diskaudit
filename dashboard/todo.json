@@ -1,0 +1,202 @@
+[
+{
+  "id": "A1",
+  "title": "Decide the final drive layout for fresh Windows",
+  "state": "OPEN",
+  "group": "P0",
+  "success": "One written decision: target drive, post-reinstall letter mapping (physical→letter), where the 550 GB F: videos go, and the full list of hardcoded paths that break when letters remap. Not a letter, a layout.",
+  "verify": "Decision block in this file; `C:\\Users\\Snacky` hardcoded-path audit attached; no data moved without user go."
+},
+{
+  "id": "A2",
+  "title": "Full inventory of all 7 drives",
+  "state": "DONE",
+  "group": "P0",
+  "success": "Sizes, used/free, physical drive → letter mapping recorded.",
+  "verify": "`cache/scratch/c_scan.csv` (306 MB) + `c_scan.txt` exist (rust-dirstat, MFT scan, 28 s for 430 GiB / 1.79M files)."
+},
+{
+  "id": "A3",
+  "title": "SMART health of every drive",
+  "state": "DONE",
+  "group": "P0",
+  "success": "Health table for all 7 from real `smartctl` reads, not convo claims.",
+  "verify": "`smartctl -a` per device (read-only). **Ran 2026-11-16:** sda SanDisk 1TB — PASSED, 0 reallocated, 28,952 h · sdb 1TB QLC SATA — PASSED, 0 reallocated, 0 pending, 26,045 h · **sdg WD40NMZW (D:) — overall PASSED but 400 reallocated + 50 realloc-events + 53 pending, 32,401 h → genuinely degrading.** NVMe (C/F/I/J) read in the earlier elevated run: C: 17% wear, F: 0% wear."
+},
+{
+  "id": "A4",
+  "title": "Backup so nothing needs a second run",
+  "state": "DONE",
+  "group": "P0",
+  "success": "Irreplaceables copied to `R:\\QuickBackup` and verified — firefox profile, .ssh, .config, .vscode, C:\\dev, Desktop, Documents.",
+  "verify": "`R:\\QuickBackup` on disk containing those dirs; counts match source (read-only compare). **Disk-checked 2026-11-16: firefox, ssh, dev, desktop, documents, dotconfig, vscode + backup_log.txt present.**"
+},
+{
+  "id": "A5",
+  "title": "Decide where the 550 GB of F: videos go",
+  "state": "OPEN",
+  "group": "P0",
+  "success": "Target drive chosen with rationale; copy command pinned and proven headless.",
+  "verify": "Decision recorded; FastCopy script dry-run headless (`/cmd=force_copy … /to=` named args, `/no_ui`) exits clean with no popup."
+},
+{
+  "id": "A6",
+  "title": "Diagnose \"slow / GPU broken / Ableton lags\"",
+  "state": "DONE",
+  "group": "P0",
+  "success": "Root cause recorded: sick install on a near-full slow C:, not hardware.",
+  "verify": "Benchmarks on disk: C: wrote 482 MB/s vs F: 786 MB/s (full SSD throttles writes); SMART shows hardware healthy."
+},
+{
+  "id": "A7",
+  "title": "Actually reinstall Windows",
+  "state": "BLOCKED",
+  "group": "P0",
+  "success": "Fresh Windows booting on the chosen drive; old C: preserved as data drive; Snacky's files intact.",
+  "verify": "Post-install checklist run (data mounts, firefox restore, keys, agents)."
+},
+{
+  "id": "A8",
+  "title": "Audit what the fast-move attempts actually executed",
+  "state": "DONE",
+  "group": "P0",
+  "success": "Every move/copy the convo scripts attempted accounted for, from the log + disk.",
+  "verify": "`R:\\QuickBackup\\backup_log.txt` (UTF-16) decoded 2026-11-16: **FASTCOPY BACKUP 20:20:58 → firefox, ssh, dotconfig, vscode, dev all `rc=0`; DONE 20:22:01; additional desktop, documents, vscode `rc=0`; DONE 20:24:30.** Destinations on-disk verified (R:\\QuickBackup dirs). **No video moves ran.**"
+},
+{
+  "id": "B1",
+  "title": "Read the mess as a person, not a disk",
+  "state": "DONE",
+  "group": "P1",
+  "success": "The pattern named and recorded: shiny-thing-at-a-time ADHD project sprawl; the half-finished cleanup is the USER's own earlier attempt (they were kicked off the machine for taking too long).",
+  "verify": "Recorded here; confirmed by user at 20:18:47."
+},
+{
+  "id": "B2",
+  "title": "Audit what was already moved (so nothing is assumed safe)",
+  "state": "OPEN",
+  "group": "P1",
+  "success": "Inventory of the move_audit log + folder_relocator.py/move.py + I: keep-folder vs what the scripts intended.",
+  "verify": "Cross-check script targets vs actual file locations; list of anything the scripts moved that WASN'T re-inventoried."
+},
+{
+  "id": "B3",
+  "title": "Decode the ridiculousness of the Snacky folder",
+  "state": "OPEN",
+  "group": "P1",
+  "success": "Full breakdown of `C:\\Users\\Snacky` (~197 GB measured: projects, AI models, music, caches) into keep/free/unknown, from the scan data — the \"what is this monster\" question answered on the record.",
+  "verify": "Per-top-level-dir sizes from `c_scan.csv` (306 MB, 1.79M files) or a fresh rust-dirstat pass; every dir tagged keep/free/unknown with an owner decision."
+},
+{
+  "id": "C1",
+  "title": "omp 18.22.0 installed, deepseek default",
+  "state": "DONE",
+  "group": "P2",
+  "success": "`omp` resolves from both bash and PowerShell; default model = freeinference/deepseek-v4-flash.",
+  "verify": "`C:\\Users\\Snacky\\AppData\\Local\\omp\\omp.exe` + `C:\\Users\\Snacky\\bin\\omp` exist; `~/.omp/agent/config.yml` `modelRoles.default: freeinference/deepseek-v4-flash`. **Disk-checked 2026-11-16: both exes (254 MB each), default confirmed.**"
+},
+{
+  "id": "C2",
+  "title": "API keys as persistent user env vars",
+  "state": "DONE",
+  "group": "P2",
+  "success": "FREEINFERENCE_API_KEY + NVIDIA_API_KEY set at User scope, usable from fresh terminals, no quotes stored.",
+  "verify": "Registry `HKCU\\Environment` (name-only check); fresh `omp` run returns OMP_OK. **Disk-checked 2026-11-16: both env names present at User scope (value never printed).**"
+},
+{
+  "id": "C3",
+  "title": "models.yml matches the LIVE /v1/models catalog",
+  "state": "DONE",
+  "group": "P2",
+  "success": "Only access-filtered real models present: deepseek-v4-flash (1M ctx, tools, reasoning), qwen3.6-35b (262k, tools, image+video claim → C8), bge-m3 (embeddings via openai-embeddings runner). No fake entries.",
+  "verify": "GET `https://freeinference.org/v1/models` with the key; diff vs `~/.omp/agent/models.yml`. Schema keys: `contextWindow/maxTokens` — NOT `temperature`/`maxOutput`. **Disk-checked 2026-11-16: models.yml has exactly deepseek-v4-flash, qwen3.6-35b, bge-m3 under freeinference — no minimax/diffusiongemma/glm.**"
+},
+{
+  "id": "C4",
+  "title": "DeepSeek dialect + thinking passthrough",
+  "state": "DONE",
+  "group": "P2",
+  "success": "omp runs deepseek tool-calls over freeinference (ls→read→write proven live) and surfaces `reasoning_content`.",
+  "verify": "Live task run; `X-Reasoning-Passthrough` left UNSET (code: omp reads `reasoning_content` from openai-completions; it never sets the header — enabling passthrough:false strips thinking and breaks omp)."
+},
+{
+  "id": "C5",
+  "title": "MCP: 22 kilo-mirrored servers",
+  "state": "DONE",
+  "group": "P2",
+  "success": "`~/.omp/agent/mcp.json` has kilo's full server list in omp format; all connect.",
+  "verify": "omp MCP connect list shows 21 connected + native browser (playwright auto-dropped), ~140 tools."
+},
+{
+  "id": "C6",
+  "title": "treesitter-MCP fixed",
+  "state": "DONE",
+  "group": "P2",
+  "success": "11 treesitter tools live in omp; no Python SDK clash.",
+  "verify": "omp MCP list includes treesitter with 11 tools; no `mcp` import error."
+},
+{
+  "id": "C7",
+  "title": "bash/PowerShell PATH parity",
+  "state": "DONE",
+  "group": "P2",
+  "success": "`omp` resolves identically from bash (MSYS) and PowerShell.",
+  "verify": "`omp --version` from both shells."
+},
+{
+  "id": "C8",
+  "title": "Retest qwen3.6-35b image/video input",
+  "state": "OPEN",
+  "group": "P2",
+  "success": "Real image (not 1×1) accepted by qwen3.6-35b via omp, or the claim refuted on the record.",
+  "verify": "Send a real PNG; expect non-422/image-screened response."
+},
+{
+  "id": "C9",
+  "title": "tau:",
+  "state": "ABANDONED",
+  "group": "P2",
+  "success": "(n/a) Explicitly abandoned, omp is the agent.",
+  "verify": "This entry + no tau build/daemon left running as a dependency."
+},
+{
+  "id": "C10",
+  "title": "MSYS/terminal sanity",
+  "state": "DONE",
+  "group": "P2",
+  "success": "No shim or profile rewrites commands; headers/path-conversion handled by convention (script files, -EncodedCommand).",
+  "verify": "Convo's shim-hunt findings (20:51:37) + `.bashrc` checked — **mangle-shims REMOVED 2026-11-16** (this rewrite session, user-ordered)."
+},
+{
+  "id": "C11",
+  "title": "hermes write_file \"guard\"",
+  "state": "BLOCKED",
+  "group": "P2",
+  "success": "(n/a) Workaround in force; no config flip exists.",
+  "verify": "Guard triggered only when overwriting a paginated-read file; workaround = fresh filename + mv, or patch."
+},
+{
+  "id": "C12",
+  "title": "context7 key",
+  "state": "DONE",
+  "group": "P2",
+  "success": "CONTEXT7_API_KEY set; context7 answers via omp.",
+  "verify": "omp context7 tool returns doc answer (React 19.3 test at 20:43:51)."
+},
+{
+  "id": "D1",
+  "title": "Hot-reloading dashboard on the second monitor",
+  "state": "DONE",
+  "group": "P3",
+  "success": "Server at :8788 serves a modular dashboard (index.html + style.css + app.js) with Verdict / Drives / Plan / Goals / Live backup / Health, plus a full plan.html page. Hot-reload watches all files via /_mtime.",
+  "verify": "`curl http://127.0.0.1:8788/` 200 + page live in browser tab; /_mtime bumps on any watched-file change. **Rebuilt 2026-11-16: modular split, plan.html added, WATCH list extended to style.css/app.js/plan.html.**"
+},
+{
+  "id": "D2",
+  "title": "Camoufox / Firefox-with-patch browser",
+  "state": "ABANDONED",
+  "group": "P3",
+  "success": "(n/a) Superseded — omp ships a native browser; playwright MCP auto-dropped.",
+  "verify": "omp MCP list = 21 servers (playwright absent) + built-in browser."
+}
+]

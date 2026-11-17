@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live — moving 550 GB off F:</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: {
+      colors: {
+        bg: '#0B1120', card: '#141B2D', mut: '#1A2237', bd: '#222C42',
+        t: '#F1F5F9', tm: '#94A3B8', blue: '#60A5FA', green: '#34D399',
+        amber: '#FBBF24', red: '#F87171'
+      },
+      fontFamily: { mono: ['ui-monospace','Cascadia Code','Consolas','monospace'] }
+    }}
+  };
+</script>
+<style>
+  body{background:radial-gradient(1200px 500px at 20% -10%, rgba(96,165,250,.12), transparent 55%), #0B1120}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34D399;margin-right:7px;animation:p 2s infinite}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .anim{animation:fade .6s ease both}
+  @keyframes sheen{0%{left:-60%}100%{left:120%}}
+  .sheen{position:relative;overflow:hidden}
+  .sheen::after{content:"";position:absolute;top:0;left:-60%;height:100%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:sheen 2.2s infinite}
+</style>
+</head>
+<body class="text-t min-h-screen">
+<div class="max-w-[1500px] mx-auto px-8 py-7">
+
+  <!-- header -->
+  <div class="flex justify-between items-end mb-6 anim">
+    <div>
+      <h1 class="text-2xl font-extrabold tracking-tight"><span class="pulse"></span>Moving 550 GB off F:</h1>
+      <p class="text-tm text-sm mt-1">family videos → E: + R: + J: · clearing F: for Windows install · rclone</p>
+    </div>
+    <a href="index.html" class="text-blue underline text-xs">← dashboard</a>
+  </div>
+
+  <!-- big numbers -->
+  <div class="grid grid-cols-4 gap-3 mb-5 max-md:grid-cols-2">
+    <div class="bg-card border border-bd rounded-2xl p-4 anim"><div class="text-green font-mono text-2xl font-extrabold" id="n-moved">0 GB</div><div class="text-tm text-[11px] uppercase tracking-widest mt-1">moved</div></div>
+    <div class="bg-card border border-bd rounded-2xl p-4 anim" style="animation-delay:.1s"><div class="text-blue font-mono text-2xl font-extrabold" id="n-speed">0 MB/s</div><div class="text-tm text-[11px] uppercase tracking-widest mt-1">current speed</div></div>
+    <div class="bg-card border border-bd rounded-2xl p-4 anim" style="animation-delay:.2s"><div class="text-amber font-mono text-2xl font-extrabold" id="n-eta">—</div><div class="text-tm text-[11px] uppercase tracking-widest mt-1">time left</div></div>
+    <div class="bg-card border border-bd rounded-2xl p-4 anim" style="animation-delay:.3s"><div class="font-mono text-2xl font-extrabold" id="n-files">0</div><div class="text-tm text-[11px] uppercase tracking-widest mt-1">files moved</div></div>
+  </div>
+
+  <!-- master progress -->
+  <div class="bg-card border border-bd rounded-2xl p-5 mb-5 anim" style="animation-delay:.15s">
+    <div class="flex justify-between text-sm mb-2"><b>Total progress</b><span class="font-mono" id="m-total">0 / 529.5 GB</span></div>
+    <div class="h-4 rounded-full bg-mut overflow-hidden sheen"><i id="m-fill" class="block h-full w-0 rounded-full bg-gradient-to-r from-green to-blue transition-all duration-500"></i></div>
+  </div>
+
+  <!-- LAYOUT 1: what's moving -->
+  <div class="text-tm text-xs font-bold uppercase tracking-[.13em] mt-6 mb-3 flex items-center gap-2"><span class="w-[5px] h-3.5 rounded bg-blue inline-block"></span>What's moving</div>
+  <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1" id="folders"></div>
+
+  <!-- LAYOUT 2: drives -->
+  <div class="text-tm text-xs font-bold uppercase tracking-[.13em] mt-6 mb-3 flex items-center gap-2"><span class="w-[5px] h-3.5 rounded bg-blue inline-block"></span>Drives — as they fill</div>
+  <div class="grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-md:grid-cols-1" id="drives"></div>
+
+  <!-- sparkline -->
+  <div class="bg-card border border-bd rounded-2xl p-3 mt-5 anim" style="animation-delay:.2s">
+    <div class="text-tm text-[10px] uppercase tracking-widest mb-1.5">speed over time</div>
+    <svg id="spark" viewBox="0 0 600 70" preserveAspectRatio="none" class="w-full h-[70px] block"></svg>
+  </div>
+
+  <p class="text-center text-tl text-[11px] mt-6">rclone copy · skips existing · resumable · live from status.json · hot-reload</p>
+</div>
+
+<script>
+(function(){
+  var speeds=[];
+  var DRIVES={E:["E:","dump"],I:["I:","free"],J:["J:","loose"],R:["R:","dump"],G:["G:","USB"],F:["F:","source"]};
+  var CAPS={E:954,I:1908,J:1908,R:953,G:115,F:931};
+  var built=false;
+  function fmtGB(mb){return (mb/1024).toFixed(1)+' GB';}
+  function drawSpark(){
+    var svg=document.getElementById('spark');
+    if(speeds.length<2){return;}
+    var w=600,h=70,max=Math.max.apply(null,speeds)*1.2||1;
+    var pts=speeds.map(function(s,i){
+      var x=(i/(speeds.length-1))*w;
+      var y=h-(s/max)*h;
+      return x.toFixed(1)+','+y.toFixed(1);
+    }).join(' ');
+    svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#60A5FA" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '<polygon points="0,'+h+' '+pts+' '+w+','+h+'" fill="rgba(96,165,250,.12)"/>';
+  }
+  function buildDrives(free){
+    var el=document.getElementById('drives');
+    if(!el||!free)return;
+    var h='';
+    Object.keys(DRIVES).forEach(function(k){
+      var key=k+':';
+      var f=free[key];
+      if(f===undefined)return;
+      var cap=CAPS[k]||400;
+      var used=Math.max(0,cap-f);
+      var pct=Math.min(100,used/cap*100);
+      var full=f<10;
+      h+='<div class="bg-card border rounded-2xl p-4 '+(full?'border-red':'border-bd')+'" data-drive="'+k+'">'+
+        '<div class="flex justify-between items-center mb-2.5"><b class="font-mono text-base">'+key+'</b><span class="text-tm text-[10px]">'+DRIVES[k][1]+'</span></div>'+
+        '<div class="h-3.5 rounded-full bg-mut overflow-hidden mb-2"><i class="block h-full rounded-full transition-all duration-500 '+(full?'bg-gradient-to-r from-amber to-red':'bg-gradient-to-r from-blue to-green')+'" style="width:'+pct+'%"></i></div>'+
+        '<div class="flex justify-between font-mono text-[11px] text-tm"><span class="text-t">'+used+'G used</span><span class="font-bold text-t">'+pct.toFixed(0)+'%</span><span class="text-green">'+f+'G free</span></div>'+
+      '</div>';
+    });
+    el.innerHTML=h;
+  }
+  function buildFolders(entries){
+    var el=document.getElementById('folders');
+    if(!el)return;
+    var h='';
+    entries.forEach(function(e){
+      var done=e.pct>=99.9;
+      h+='<div class="bg-card border border-bd rounded-2xl p-4" data-folder="'+e.name+'">'+
+        '<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm">'+(done?'✅':'⏳')+' '+e.name+'</span><span class="text-tm text-[11px]">'+(e.pct||0).toFixed(0)+'%</span></div>'+
+        '<div class="h-2.5 rounded-full bg-mut overflow-hidden mb-2"><i class="block h-full rounded-full transition-all duration-500 '+(done?'bg-green':'bg-blue')+'" style="width:'+(e.pct||0)+'%"></i></div>'+
+        '<div class="flex justify-between font-mono text-[11px] text-tm flex-wrap gap-y-0.5"><span>'+fmtGB(e.mb)+' / '+e.total_gb+' GB</span><span class="text-green">'+(e.speed_mbs||0)+' MB/s</span><span class="text-amber">'+(e.eta_min!=null?e.eta_min+' min left':'—')+'</span><span>'+e.files+' files</span></div>'+
+      '</div>';
+    });
+    el.innerHTML=h;
+  }
+  function render(){
+    fetch('status.json?cb='+Date.now()).then(function(r){return r.json()}).then(function(s){
+      if(!s||!s.entries)return;
+      var moved=s.moved_gb||0, total=s.total_gb||529.5;
+      var pct=Math.min(100,moved/total*100);
+      var spd=s.overall_speed_mbs||0;
+      speeds.push(spd); if(speeds.length>40)speeds.shift();
+      // update text in place (no flash)
+      document.getElementById('n-moved').textContent=moved.toFixed(1)+' GB';
+      document.getElementById('n-speed').textContent=spd+' MB/s';
+      document.getElementById('n-eta').textContent=s.overall_eta_min!=null?(s.overall_eta_min+' min'):'—';
+      var files=0; s.entries.forEach(function(e){files+=e.files;});
+      document.getElementById('n-files').textContent=files;
+      document.getElementById('m-total').textContent=moved.toFixed(1)+' / '+total+' GB';
+      document.getElementById('m-fill').style.width=pct+'%';
+      drawSpark();
+      // only rebuild DOM once; then update widths in place
+      if(!built){
+        buildDrives(s.drives_free);
+        buildFolders(s.entries);
+        built=true;
+      } else {
+        // update drive bars in place
+        Object.keys(DRIVES).forEach(function(k){
+          var key=k+':';
+          var f=s.drives_free? s.drives_free[key] : undefined;
+          if(f===undefined)return;
+          var cap=CAPS[k]||400;
+          var used=Math.max(0,cap-f);
+          var pct2=Math.min(100,used/cap*100);
+          var card=document.querySelector('[data-drive="'+k+'"]');
+          if(card){
+            card.querySelector('i').style.width=pct2+'%';
+            var spans=card.querySelectorAll('span');
+            spans[0].textContent=used+'G used';
+            spans[1].textContent=pct2.toFixed(0)+'%';
+            spans[2].textContent=f+'G free';
+          }
+        });
+        // update folder bars in place
+        s.entries.forEach(function(e){
+          var card=document.querySelector('[data-folder="'+e.name+'"]');
+          if(card){
+            card.querySelector('i').style.width=(e.pct||0)+'%';
+            var spans=card.querySelectorAll('span');
+            spans[0].textContent=(e.pct||0).toFixed(0)+'%';
+            spans[1].textContent=fmtGB(e.mb)+' / '+e.total_gb+' GB';
+            spans[2].textContent=(e.speed_mbs||0)+' MB/s';
+            spans[3].textContent=(e.eta_min!=null?e.eta_min+' min left':'—');
+            spans[4].textContent=e.files+' files';
+          }
+        });
+      }
+    }).catch(function(){});
+  }
+  render();
+  setInterval(render,2000);
+})();
+</script>
+</body>
+</html>

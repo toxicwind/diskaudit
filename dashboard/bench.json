@@ -1,0 +1,18 @@
+{
+  "generated": "2026-11-16",
+  "note": "Live benchmark: each model did a real tool-call round-trip (write file + read back) via omp -p --auto-approve. wall_ms = full round trip.",
+  "models": [
+    {"id": "deepseek-v4-flash", "provider": "freeinference", "role": "default", "wall_ms": 6364, "capability": "tool-call write+read OK", "status": "ok"},
+    {"id": "qwen3.6-35b", "provider": "freeinference", "role": "smol · plan · commit · task · advisor · tiny", "wall_ms": 9599, "capability": "tool-call write+read OK", "status": "ok"},
+    {"id": "nemotron-3.5-lightning-30b-a3b", "provider": "nvidia", "role": "slow", "wall_ms": 6428, "capability": "tool-call write+read OK · reasoning OK", "status": "ok"},
+    {"id": "nemotron-3.5-super-vl-120b-a12b", "provider": "nvidia", "role": "vision", "wall_ms": 6897, "capability": "tool-call write+read OK · real-image describe OK", "status": "ok"},
+    {"id": "gemma-3-12b-it", "provider": "nvidia", "role": "(rejected)", "wall_ms": null, "capability": "404 — not available to this NVIDIA account", "status": "fail"}
+  ],
+  "retry": {
+    "rateLimitWalksChain": true,
+    "fallbackOn": "usage-limit",
+    "modelFallback": true,
+    "fallbackRevertPolicy": "cooldown-expiry",
+    "chains": "freeinference → nvidia on 429 (freeinference allows 1 concurrent request)"
+  }
+}
