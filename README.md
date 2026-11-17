@@ -105,6 +105,23 @@ They conflict over fan curves → fans don't ramp properly → heat. The fix
 stack (iCUE for the HS80 headset + Armoury Crate for board fans), skip GPU
 Tweak III, and set curves in Armoury Crate Q-Fan.
 
+## The audio hardware problem (why he's not using his gear)
+
+The old install had a **studio's worth of hardware showing as phantom devices**:
+
+| Hardware | Status (old install) |
+|----------|----------------------|
+| Arturia MiniLab 3 (MIDI controller) | ⚠️ CM_PROB_PHANTOM — not working |
+| AudioFuse / MiniFuse ASIO drivers | Registered but interfaces not connected |
+| Ableton Push / Move ASIO | Registered but no hardware |
+| Pioneer DDJ-FLX10 / DDJ-SB2 ASIO | Registered but no hardware |
+| VB-Audio Virtual Cable ×3 | 2 broken (error 10) |
+
+**Result:** in Ableton he was stuck on onboard Realtek + broken virtual cables,
+**not actually using his hardware**. The fix (automated in
+`install/post-install.ps1` phase 5a): remove phantom devices, reinstall Arturia
+drivers, use the interface's ASIO driver instead of virtual cables.
+
 ## Related repos
 
 - [**win11-clean-install-prep**](https://github.com/toxicwind/win11-clean-install-prep)

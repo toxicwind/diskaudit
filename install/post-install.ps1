@@ -151,6 +151,33 @@ Log "Power plan set to High Performance"
 Log "NOTE: disable audio enhancements in Sound settings (latency)"
 Log "Ableton: Preferences > Audio > Driver Type: ASIO (ASIO4ALL), 128 buffer"
 
+# ── 5a. AUDIO HARDWARE (the "use your hardware" fix) ─────────────────────
+# The OLD install had a studio's worth of hardware showing as PHANTOM devices:
+#   Arturia MiniLab 3 (MIDI controller) — CM_PROB_PHANTOM, not working
+#   AudioFuse / MiniFuse ASIO drivers registered but interfaces not connected
+#   Ableton Push / Move ASIO registered but no hardware
+#   Pioneer DDJ-FLX10 / DDJ-SB2 ASIO registered but no hardware
+#   VB-Audio Virtual Cable x3 (2 broken, error 10)
+# Result: in Ableton he was stuck on onboard Realtek + broken virtual cables,
+# NOT actually using his hardware. Fix: clean phantoms + install Arturia drivers.
+Step 5a "Audio hardware"
+# Remove phantom devices (CM_PROB_PHANTOM) — stale USB entries
+Log "Removing phantom audio devices..."
+pnputil /remove-device /deviceid "TUSBAUDIO_ENUM*" 2>&1 | Out-Null
+pnputil /remove-device /deviceid "USB\VID_1C75*" 2>&1 | Out-Null
+# Remove broken VB-Cable instances (error 10)
+pnputil /remove-device /deviceid "ROOT\MEDIA\0008" 2>&1 | Out-Null
+pnputil /remove-device /deviceid "ROOT\MEDIA\0009" 2>&1 | Out-Null
+Log "Phantom devices removed — replug MiniLab 3 / AudioFuse / MiniFuse to reinstall"
+# Arturia MIDI Control Center is NOT on winget — needs manual install
+# (installer on old C: or from arturia.com). Note it for the user.
+Log "NOTE: Arturia MIDI Control Center (MiniLab 3 driver) is NOT on winget."
+Log "  - Install manually: old C: or https://www.arturia.com/software/midi-control-center"
+Log "  - AudioFuse/MiniFuse Control Centers also manual (old C: or arturia.com)"
+Log "Audio hardware: replug the MiniLab 3 + AudioFuse/MiniFuse after install"
+Log "  - Ableton: use the interface's ASIO driver (AudioFuse/MiniFuse), not virtual cables"
+Log "  - The broken VB-Cable instances are removed — reinstall VB-Cable cleanly if needed"
+
 # ── 5b. FAN CONTROL (the heat fix) ───────────────────────────────────────
 # The OLD install ran HOT because THREE fan-control stacks fought each other:
 #   iCUE (Corsair) + GPU Tweak III (ASUS) + Armoury Crate (ASUS)
