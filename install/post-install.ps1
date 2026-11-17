@@ -253,3 +253,33 @@ Log "  - Ableton: ASIO driver + 128 buffer + theme"
 Log "  - Activate Windows (MAS)"
 Log "  - Verify audio has no crackling"
 Log "  - Fan control: set curves in Armoury Crate (Q-Fan) — ONE tool, not three"
+
+# ── 7. OMP HAND-OFF (weird interactive) ──────────────────────────────────
+# omp is installed (Phase 3). Launch it interactively to drive the remaining
+# manual steps with the user — not a dry checklist, a live session.
+Step 7 "omp hand-off"
+$ompExe = "$env:LOCALAPPDATA\omp\omp.exe"
+if (Test-Path $ompExe) {
+    Log "Launching omp to finish the setup with you..."
+    $prompt = @"
+You are now the co-pilot on a freshly installed Windows 11 sovereign machine.
+The post-install is DONE: drivers, tools, gsudo, Defender killed, omp installed,
+debloat applied. What remains is the fun part — walk the human through it, live:
+
+1. Steam/WoW/Ableton libraries — point them at I:/J: (find the folders, add them)
+2. Ableton — ASIO driver (AudioFuse/MiniFuse, NOT virtual cables), 128 buffer, dark theme
+3. Windows activation (MAS) — run it
+4. Audio check — no crackling, DPC latency is fixed (NVIDIA 610.88 + core parking off)
+5. Fan control — ONE stack (iCUE + Armoury Crate), set the curves
+
+Be warm, a little weird, and hands-on. This is a monster machine
+(i9-12900K / 96GB / RTX 5090) that was running hot and freezing on VSTis —
+it's finally clean. Make it snappy and make it sing. Start by checking what's
+actually installed and what still needs doing, then drive each step.
+"@
+    # Launch omp interactively in a new window so the user can talk to it
+    Start-Process -FilePath $ompExe -ArgumentList @("--cwd", "$env:USERPROFILE", $prompt) -WorkingDirectory $env:USERPROFILE
+    Log "omp launched — hand-off complete. Talk to it in the new window."
+} else {
+    Log "SKIP omp hand-off: omp.exe not found at $ompExe"
+}
