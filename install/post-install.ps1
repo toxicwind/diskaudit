@@ -14,7 +14,7 @@
 #   6. Verify    — report what's done / what needs a human
 
 param(
-    [string]$UsbDrive = "G:",          # bootable USB with drivers
+    [string]$UsbDrive = "",            # bootable USB with drivers (auto-detect if empty)
     [string]$BackupDrive = "R:",       # QuickBackup location
     [string]$OldCDrive = "D:"          # old C: (960 EVO) after reinstall — VERIFY
 )
@@ -26,14 +26,30 @@ function Step($n, $m) { Log "─── Phase $n: $m ───" }
 
 # ── 0. PREFLIGHT ─────────────────────────────────────────────────────────
 Step 0 "Preflight"
+# Auto-detect the USB: a removable drive with a Drivers folder
+if (-not $UsbDrive) {
+    $usb = Get-Volume | Where-Object { $_.DriveType -eq "Removable" -and $_.DriveLetter } | ForEach-Object {
+        $p = "$($_.DriveLetter):\Drivers"
+        if (Test-Path $p) { "$($_.DriveLetter):" }
+    } | Select-Object -First 1
+    if ($usb) { $UsbDrive = $usb; Log "Auto-detected USB: $UsbDrive" }
+    else { Log "WARN: no USB with Drivers folder found — drivers will be skipped" }
+}
 Log "USB: $UsbDrive  Backup: $BackupDrive  Old-C: $OldCDrive"
-if (-not (Test-Path "$UsbDrive\Drivers")) { Log "WARN: no Drivers folder on $UsbDrive" }
+if ($UsbDrive -and -not (Test-Path "$UsbDrive\Drivers")) { Log "WARN: no Drivers folder on $UsbDrive" }
 if (-not (Test-Path "$BackupDrive\QuickBackup")) { Log "WARN: no QuickBackup on $BackupDrive" }
-if (Test-Path "$UsbDrive\pics and videos") { Log "ERROR: videos still on $UsbDrive — aborting"; exit 1 }
 Log "Preflight OK"
 
 # ── 1. DRIVERS ───────────────────────────────────────────────────────────
 Step 1 "Drivers"
+# Disable UAC (headless — no prompts)
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "EnableLUA" -Value 0 -Type DWord -Force
+Log "UAC disabled"
+# Disable telemetry
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" -Name "AllowTelemetry" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection" -Name "AllowTelemetry" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+Log "Telemetry disabled"
+
 $drv = "$UsbDrive\Drivers"
 $order = @(
     @{ n="LAN";      p="$drv\ASUS\DRV_LAN_Intel_I226_UWD_TP_W10_64_V11443_20240710R.zip" },
@@ -50,10 +66,19 @@ foreach ($d in $order) {
         Log "Extracting $($d.n): $($d.p)"
         $dest = "$env:TEMP\drv_$($d.n)"
         Expand-Archive -Path $d.p -DestinationPath $dest -Force
-        # find setup.exe / .inf and run silently
-        $setup = Get-ChildItem $dest -Recurse -Include *.exe,*.inf -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "setup|install" } | Select-Object -First 1
-        if ($setup) { Log "  Running $($setup.FullName)"; Start-Process $setup.FullName -ArgumentList "/S" -Wait -NoNewWindow }
-        else { Log "  No setup found — manual install needed for $($d.n)" }
+        # Install all .inf drivers via pnputil (headless, no setup.exe needed)
+        $infs = Get-ChildItem $dest -Recurse -Filter *.inf -ErrorAction SilentlyContinue
+        if ($infs) {
+            foreach ($inf in $infs) {
+                Log "  pnputil: $($inf.Name)"
+                pnputil /add-driver $inf.FullName /install 2>&1 | Out-Null
+            }
+        } else {
+            # fall back to setup.exe
+            $setup = Get-ChildItem $dest -Recurse -Include *.exe -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "setup|install" } | Select-Object -First 1
+            if ($setup) { Log "  Running $($setup.FullName)"; Start-Process $setup.FullName -ArgumentList "/S" -Wait -NoNewWindow }
+            else { Log "  No .inf or setup found — manual install needed for $($d.n)" }
+        }
     } else { Log "SKIP $($d.n): not found" }
 }
 
