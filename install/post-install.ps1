@@ -95,6 +95,15 @@ else { Log "SKIP SSH: not found" }
 # Saves
 if (Test-Path "$qb\saves") { Log "Restoring saves..."; Copy-Item "$qb\saves" "$env:USERPROFILE\Documents" -Recurse -Force }
 else { Log "SKIP saves: not found" }
+# omp configs (agent config, MCP servers, models)
+$ompDir = "$env:USERPROFILE\.omp\agent"
+if (Test-Path "$qb\omp-config") {
+    Log "Restoring omp configs..."
+    New-Item -ItemType Directory -Force -Path $ompDir | Out-Null
+    Copy-Item "$qb\omp-config\*" $ompDir -Recurse -Force
+} else {
+    Log "SKIP omp configs: not found — clone toxicwind/omp-windows and copy config/omp/*"
+}
 
 # ── 4. LIBRARIES (point at existing I:/J: data) ──────────────────────────
 Step 4 "Libraries"
