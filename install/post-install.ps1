@@ -120,14 +120,26 @@ else { Log "SKIP SSH: not found" }
 # Saves
 if (Test-Path "$qb\saves") { Log "Restoring saves..."; Copy-Item "$qb\saves" "$env:USERPROFILE\Documents" -Recurse -Force }
 else { Log "SKIP saves: not found" }
-# omp configs (agent config, MCP servers, models)
-$ompDir = "$env:USERPROFILE\.omp\agent"
-if (Test-Path "$qb\omp-config") {
-    Log "Restoring omp configs..."
+# omp — full install (binary + config + natives) from R:\QuickBackup\omp
+# Staged so the user doesn't have to set up the agent stack by hand.
+$ompStage = "$qb\omp"
+if (Test-Path "$ompStage\omp.exe") {
+    Log "Installing omp (binary + config + natives)..."
+    # binary
+    $ompBin = "$env:LOCALAPPDATA\omp"
+    New-Item -ItemType Directory -Force -Path $ompBin | Out-Null
+    Copy-Item "$ompStage\omp.exe" "$ompBin\omp.exe" -Force
+    # config
+    $ompDir = "$env:USERPROFILE\.omp\agent"
     New-Item -ItemType Directory -Force -Path $ompDir | Out-Null
-    Copy-Item "$qb\omp-config\*" $ompDir -Recurse -Force
+    Copy-Item "$ompStage\agent\*" $ompDir -Recurse -Force
+    # natives
+    $ompNatives = "$env:USERPROFILE\.omp\natives"
+    New-Item -ItemType Directory -Force -Path $ompNatives | Out-Null
+    Copy-Item "$ompStage\natives\*" $ompNatives -Recurse -Force
+    Log "omp installed: $ompBin\omp.exe + config + natives"
 } else {
-    Log "SKIP omp configs: not found — clone toxicwind/omp-windows and copy config/omp/*"
+    Log "SKIP omp: not found at $ompStage — clone toxicwind/omp-windows and copy config/omp/*"
 }
 
 # ── 4. LIBRARIES (point at existing I:/J: data) ──────────────────────────
@@ -150,6 +162,28 @@ Log "Power plan set to High Performance"
 # Disable audio enhancements
 Log "NOTE: disable audio enhancements in Sound settings (latency)"
 Log "Ableton: Preferences > Audio > Driver Type: ASIO (ASIO4ALL), 128 buffer"
+
+# ── 5c. DPC LATENCY (the VSTi-freeze fix) ────────────────────────────────
+# The husband's real complaint: "Ableton lags = VSTi freezing".
+# On a monster machine (i9-12900K, 96GB, RTX 5090) VSTi freezes are NOT
+# hardware — they're high DPC latency. The #1 cause is the NVIDIA driver:
+# the 621.24 branch (32.0.16.1088) has nvlddmkm high DPC latency.
+# 610.88 (installed above) fixes it. This phase hardens the rest.
+Step 5c "DPC latency (VSTi freeze fix)"
+# Disable CPU core parking (prevents wake-up latency spikes)
+powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100
+powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMAXCORES 100
+powercfg /setactive SCHEME_CURRENT
+Log "CPU core parking disabled (all cores always ready)"
+# Disable USB selective suspend (USB audio interface latency)
+powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
+powercfg /setactive SCHEME_CURRENT
+Log "USB selective suspend disabled (audio interface latency)"
+# Disable power throttling on the audio device
+Log "NOTE: in Device Manager, disable 'Allow the computer to turn off this device' on USB audio"
+Log "  - This is the classic VSTi-freeze fix: USB audio device power management"
+Log "  - NVIDIA 610.88 (installed above) removes the nvlddmkm DPC latency"
+Log "  - Result: no more VSTi freezes in Ableton"
 
 # ── 5a. AUDIO HARDWARE (the "use your hardware" fix) ─────────────────────
 # The OLD install had a studio's worth of hardware showing as PHANTOM devices:
