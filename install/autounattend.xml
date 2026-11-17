@@ -26,8 +26,10 @@
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <DiskConfiguration>
         <Disk wcm:action="add">
-          <!-- 980 PRO — the drive that was F:. Disk 0 in a fresh boot. -->
-          <DiskID>0</DiskID>
+          <!-- 980 PRO (eui.002538B431A12B94) — the drive that was F:.
+               Targeted by UNIQUE ID, NOT disk number — disk numbers shift
+               between boots and Disk 0 is the SanDisk backup drive (R:). -->
+          <DiskID>eui.002538B431A12B94</DiskID>
           <WillWipeDisk>true</WillWipeDisk>
           <CreatePartitions>
             <CreatePartition wcm:action="add">
@@ -76,7 +78,7 @@
             </MetaData>
           </InstallFrom>
           <InstallTo>
-            <DiskID>0</DiskID>
+            <DiskID>eui.002538B431A12B94</DiskID>
             <PartitionID>3</PartitionID>
           </InstallTo>
         </OSImage>
