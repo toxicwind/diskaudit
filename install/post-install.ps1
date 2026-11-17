@@ -250,9 +250,22 @@ Log "Done. Log: $log"
 Log "Manual steps remaining:"
 Log "  - Point Steam/WoW/Ableton at I:/J: libraries"
 Log "  - Ableton: ASIO driver + 128 buffer + theme"
-Log "  - Activate Windows (MAS)"
 Log "  - Verify audio has no crackling"
 Log "  - Fan control: set curves in Armoury Crate (Q-Fan) — ONE tool, not three"
+
+# ── 6a. ACTIVATE WINDOWS (MAS / massgrave) ───────────────────────────────
+# The $OEM$\$$\Setup\Scripts\SetupComplete.cmd on the USB already runs
+# HWID activation at first logon. This is a belt-and-suspenders fallback
+# in case that didn't fire. HWID = permanent digital license.
+Step 6a "Activate Windows (MAS)"
+$mas = Join-Path $PSScriptRoot "mas\HWID_Activation.cmd"
+if (Test-Path $mas) {
+    Log "Running MAS HWID activation..."
+    cmd /c "`"$mas`" /HWID"
+    Log "MAS HWID activation done"
+} else {
+    Log "SKIP MAS: HWID_Activation.cmd not found"
+}
 
 # ── 6b. DEBLOAT (winutil cherry-picks) ───────────────────────────────────
 # Privacy + snappy: AI removal, widgets, Edge, OneDrive, telemetry, visual
