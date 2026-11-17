@@ -254,6 +254,19 @@ Log "  - Activate Windows (MAS)"
 Log "  - Verify audio has no crackling"
 Log "  - Fan control: set curves in Armoury Crate (Q-Fan) — ONE tool, not three"
 
+# ── 6b. DEBLOAT (winutil cherry-picks) ───────────────────────────────────
+# Privacy + snappy: AI removal, widgets, Edge, OneDrive, telemetry, visual
+# effects, Explorer speed, MPO, notifications. Real code from winutil.
+Step 6b "Debloat"
+$debloat = Join-Path $PSScriptRoot "debloat.ps1"
+if (Test-Path $debloat) {
+    Log "Running debloat.ps1..."
+    & $debloat
+    Log "Debloat complete"
+} else {
+    Log "SKIP debloat: debloat.ps1 not found"
+}
+
 # ── 7. OMP HAND-OFF (weird interactive) ──────────────────────────────────
 # omp is installed (Phase 3). Launch it interactively to drive the remaining
 # manual steps with the user — not a dry checklist, a live session.
