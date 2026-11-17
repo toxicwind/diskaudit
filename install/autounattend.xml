@@ -29,7 +29,7 @@
       <DiskConfiguration>
         <WillShowUI>OnError</WillShowUI>
         <Disk>
-          <DiskID>0</DiskID>
+          <DiskID>eui.002538B431A12B94</DiskID>
           <WillWipeDisk>true</WillWipeDisk>
           <CreatePartitions>
             <CreatePartition wcm:action="add">
@@ -74,7 +74,7 @@
       <ImageInstall>
         <OSImage>
           <InstallTo>
-            <DiskID>0</DiskID>
+            <DiskID>eui.002538B431A12B94</DiskID>
             <PartitionID>3</PartitionID>
           </InstallTo>
           <WillWipeOnInstall>true</WillWipeOnInstall>
