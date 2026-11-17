@@ -89,6 +89,22 @@ Robocopy / rclone / move audit logs from the migration:
 
 MIT
 
+## The heat problem (why the old install ran hot)
+
+The old install ran **hot constantly** — not a hardware fault. Three fan-control
+stacks fought each other for the fans:
+
+| App | CPU time (old install) | Role |
+|-----|------------------------|------|
+| **iCUE** (Corsair) | 45,939s | Fan/RGB control — huge CPU hog |
+| **GPU Tweak III** (ASUS) | 8,397s | GPU fan curve |
+| **Armoury Crate** (ASUS) | 5+ processes | Motherboard fan control |
+
+They conflict over fan curves → fans don't ramp properly → heat. The fix
+(automated in `install/post-install.ps1` phase 5b): install **one** fan-control
+stack (iCUE for the HS80 headset + Armoury Crate for board fans), skip GPU
+Tweak III, and set curves in Armoury Crate Q-Fan.
+
 ## Related repos
 
 - [**win11-clean-install-prep**](https://github.com/toxicwind/win11-clean-install-prep)

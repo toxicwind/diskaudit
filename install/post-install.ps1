@@ -151,6 +151,27 @@ Log "Power plan set to High Performance"
 Log "NOTE: disable audio enhancements in Sound settings (latency)"
 Log "Ableton: Preferences > Audio > Driver Type: ASIO (ASIO4ALL), 128 buffer"
 
+# ── 5b. FAN CONTROL (the heat fix) ───────────────────────────────────────
+# The OLD install ran HOT because THREE fan-control stacks fought each other:
+#   iCUE (Corsair) + GPU Tweak III (ASUS) + Armoury Crate (ASUS)
+# iCUE alone had burned 45,939 CPU-seconds. On a fresh install, pick ONE.
+Step 5b "Fan control"
+Log "Fan-control strategy: install ONE tool, not three."
+Log "  - Corsair iCUE: needed for the HS80 headset + any Corsair RGB/fans"
+Log "  - ASUS Armoury Crate: motherboard fan curves (Q-Fan)"
+Log "  - GPU Tweak III: GPU fan curve (optional — NVIDIA driver handles it)"
+Log "RECOMMENDATION: iCUE (headset) + Armoury Crate (board fans). Skip GPU Tweak III."
+Log "  - Do NOT run all three — they fight over fan curves and cause heat."
+# Install iCUE (Corsair) — needed for HS80 headset
+Log "Installing Corsair iCUE via winget..."
+winget install --id Corsair.iCUE --accept-source-agreements --accept-package-agreements --silent
+# Install ASUS Armoury Crate (motherboard fan control)
+Log "Installing ASUS Armoury Crate via winget..."
+winget install --id ASUS.ArmouryCrate --accept-source-agreements --accept-package-agreements --silent
+Log "Fan control: iCUE + Armoury Crate installed. Do NOT add GPU Tweak III."
+Log "  - Set fan curves in Armoury Crate (Q-Fan) for the case/CPU fans"
+Log "  - Set GPU fan curve in NVIDIA Control Panel (or leave default)"
+
 # ── 6. VERIFY ────────────────────────────────────────────────────────────
 Step 6 "Verify"
 Log "Done. Log: $log"
@@ -159,3 +180,4 @@ Log "  - Point Steam/WoW/Ableton at I:/J: libraries"
 Log "  - Ableton: ASIO driver + 128 buffer + theme"
 Log "  - Activate Windows (MAS)"
 Log "  - Verify audio has no crackling"
+Log "  - Fan control: set curves in Armoury Crate (Q-Fan) — ONE tool, not three"
