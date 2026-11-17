@@ -88,3 +88,12 @@ Robocopy / rclone / move audit logs from the migration:
 ## License
 
 MIT
+
+## Related repos
+
+- [**win11-clean-install-prep**](https://github.com/toxicwind/win11-clean-install-prep)
+  — the driver staging + NVIDIA 610.88 decision for this reinstall.
+- [**omp-windows**](https://github.com/toxicwind/omp-windows) — the omp configs
+  restored by `install/post-install.ps1`.
+- [**omp-model-benchmarks**](https://github.com/toxicwind/omp-model-benchmarks)
+  — the model catalog/benchmark data gathered during this prep.
