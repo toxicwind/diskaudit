@@ -43,6 +43,22 @@ search (pushed > 2026-11-08, stars 0–5, real code). Cloned to
 | [`martinambrus/clipmonger`](https://github.com/martinambrus/clipmonger) | Rust | Clipboard history manager (Win/macOS/Linux) |
 | [`yzzxzinbin/DiskAudit`](https://github.com/yzzxzinbin/DiskAudit) | Python | Read-only disk space analyzer with per-directory drill-down |
 
+## Cutting-edge agents (maximal velocity — 100+ commits in 17 days)
+
+These are the repos where agents are **actually working**, not just frameworks.
+All pushed daily, all real code.
+
+| Repo | Stars | Lang | What | Velocity |
+|------|-------|------|------|----------|
+| [`casonadams/rho`](https://github.com/casonadams/rho) | 8 | Rust | Fast, clean, local, private coding agent CLI. Zero telemetry, subagents, workflows, MCP. | 68 commits/17d |
+| [`bigduu/Bamboo-agent`](https://github.com/bigduu/Bamboo-agent) | 24 | Rust | Local-first Rust agent harness with sessions, tools, MCP. | 100/17d |
+| [`repoachhq/repoach`](https://github.com/repoachhq/repoach) | 1 | Python | **Evidence-first merge gate**: 4 reviewers + adversarial refuter, refuses unproven LGTM. Builds itself (65 PRs by its own bot). | 27/17d |
+| [`Cotal-AI/Cotal`](https://github.com/Cotal-AI/Cotal) | 395 | TS | **Open pub/sub standard for AI agents** — connect Claude Code/OpenCode/Codex/Hermes across machines. NATS + JetStream. | 100/17d |
+| [`NeoPanic/Ant3`](https://github.com/NeoPanic/Ant3) | 9 | Rust | Swarm intelligence for agents (stigmergy, ant-colony coordination). | 55/17d |
+| [`kottlerg/seraph`](https://github.com/kottlerg/seraph) | 3 | Rust | Rust microkernel OS (x86-64 + RISC-V). | 100/17d |
+| [`morluto/rea`](https://github.com/morluto/rea) | 464k | TS | Reverse-engineer anything with agents. | 100/17d |
+| [`elizaOS/eliza`](https://github.com/elizaOS/eliza) | 19.8k | TS | Open-source agentic operating system. | 100/17d |
+
 ## How to use
 
 All cloned to `C:\Users\Snacky\AppData\Local\Temp\emergent\`. For the fresh
