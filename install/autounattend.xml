@@ -90,6 +90,10 @@
         <AcceptEula>true</AcceptEula>
         <FullName>Snacky</FullName>
         <Organization>Snacky</Organization>
+        <ProductKey>
+          <Key>W269N-WFGWX-YVC9B-4J6C9-T83GX</Key>
+          <WillShowUI>OnError</WillShowUI>
+        </ProductKey>
       </UserData>
     </component>
   </settings>
