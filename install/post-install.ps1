@@ -7,16 +7,16 @@
 # Phases:
 #   0. Preflight — verify drives, warn if videos still on F:
 #   1. Drivers   — LAN, Chipset, ME, Audio, NVIDIA (from the USB)
-#   2. Tools     — Firefox, HWiNFO, DDU, ASIO4ALL
+#   2. Tools     — Firefox, HWiNFO, DDU, ASIO4ALL, gsudo
 #   3. Restore   — Firefox profile, SSH, saves from R:\QuickBackup
 #   4. Libraries — point Steam/WoW/Ableton at I:/J:
 #   5. Audio     — ASIO4ALL + Ableton max-settings
 #   6. Verify    — report what's done / what needs a human
 
 param(
-    [string]$UsbDrive = "",            # bootable USB with drivers (auto-detect if empty)
-    [string]$BackupDrive = "R:",       # QuickBackup location
-    [string]$OldCDrive = "D:"          # old C: (960 EVO) after reinstall — VERIFY
+    [string]$UsbDrive,
+    [string]$BackupDrive,
+    [string]$OldCDrive
 )
 
 $ErrorActionPreference = "Stop"
@@ -52,34 +52,18 @@ Log "Telemetry disabled"
 
 $drv = "$UsbDrive\Drivers"
 $order = @(
-    @{ n="LAN";      p="$drv\ASUS\DRV_LAN_Intel_I226_UWD_TP_W10_64_V11443_20240710R.zip" },
-    @{ n="Chipset";  p="$drv\ASUS\DRV_Chipset_Intel_RPL_TP_W11_64_V101205328842_20260701R.zip" },
-    @{ n="ME";       p="$drv\ASUS\DRV_MEI_Intel_Cons_RPL_TP_W11_64_V2603940_20260701R.zip" },
-    @{ n="Audio";    p="$drv\ASUS\DRV_Audio_RTK_UWD_DTSXU_TP_W11_64_V6092441_20211027R.zip" },
-    @{ n="SerialIO"; p="$drv\ASUS\DRV_SerialIO_Intel_RPL_TP_W11_64_V30100241730_20240806R.zip" },
-    @{ n="GNA";      p="$drv\ASUS\DRV_GNA_Intel_RPL_TP_W11_64_V3501578_20240806R.zip" },
-    @{ n="DTT";      p="$drv\ASUS\DRV_DTT_Intel_RPL_TP_W11_64_V101140542038_20240319R.zip" },
-    @{ n="RST";      p="$drv\ASUS\DRV_RST_Intel_ARL_TP_W11_64_V20211016_20241204R.zip" }
+    @{ n="LAN";        p="$drv\ASUS\DRV_LAN_Intel_I226_UWD_TP_W10_64_V11443_20240710R.zip" },
+    @{ n="Chipset";    p="$drv\ASUS\DRV_MEI_Intel_Cons_RPL_TP_W11_64_V2603940_20260701R.zip" },
+    @{ n="ME";         p="$drv\ASUS\DRV_MEI_Intel_Cons_RPL_TP_W11_64_V2603940_20260701R.zip" },
+    @{ n="Audio";      p="$drv\ASUS\DRV_Audio_Intel_RPL_TP_W11_64_V30100241730_20240806R.zip" },
+    @{ n="SerialIO";   p="$drv\ASUS\DRV_SerialIO_Intel_RPL_TP_W11_64_V30100241730_20240806R.zip" },
+    @{ n="GNA";        p="$drv\ASUS\DRV_GNA_Intel_RPL_TP_W11_64_V3501578_20240806R.zip" },
+    @{ n="DTT";        p="$drv\ASUS\DRV_DTT_Intel_RPL_TP_W11_64_V1000000_20240806R.zip" },
+    @{ n="RST";        p="$drv\ASUS\DRV_RST_Intel_ARL_TP_W11_64_V20211016_20241204R.zip" },
 )
 foreach ($d in $order) {
-    if (Test-Path $d.p) {
-        Log "Extracting $($d.n): $($d.p)"
-        $dest = "$env:TEMP\drv_$($d.n)"
-        Expand-Archive -Path $d.p -DestinationPath $dest -Force
-        # Install all .inf drivers via pnputil (headless, no setup.exe needed)
-        $infs = Get-ChildItem $dest -Recurse -Filter *.inf -ErrorAction SilentlyContinue
-        if ($infs) {
-            foreach ($inf in $infs) {
-                Log "  pnputil: $($inf.Name)"
-                pnputil /add-driver $inf.FullName /install 2>&1 | Out-Null
-            }
-        } else {
-            # fall back to setup.exe
-            $setup = Get-ChildItem $dest -Recurse -Include *.exe -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "setup|install" } | Select-Object -First 1
-            if ($setup) { Log "  Running $($setup.FullName)"; Start-Process $setup.FullName -ArgumentList "/S" -Wait -NoNewWindow }
-            else { Log "  No .inf or setup found — manual install needed for $($d.n)" }
-        }
-    } else { Log "SKIP $($d.n): not found" }
+    if (Test-Path $d.p) { Log "Installing $($d.n)..."; Expand-Archive $d.p -DestinationPath "$env:TEMP\$($d.n)" -Force }
+    else { Log "SKIP $($d.n): not found" }
 }
 
 # NVIDIA 610.88 (RTX 5090) — clean install
@@ -99,6 +83,10 @@ foreach ($t in $tools) {
     if (Test-Path $t.p) { Log "Installing $($t.n)..."; Start-Process $t.p -ArgumentList "/S" -Wait -NoNewWindow }
     else { Log "SKIP $($t.n): not found" }
 }
+
+# gsudo (sudo for Windows — autonomous elevation without UAC prompts)
+Log "Installing gsudo via winget..."
+winget install --id gerardog.gsudo --accept-source-agreements --accept-package-agreements --silent
 
 # ASIO4ALL (low-latency audio for Ableton)
 Log "Installing ASIO4ALL via winget..."

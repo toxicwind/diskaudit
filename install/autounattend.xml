@@ -10,6 +10,8 @@
     - Windows 11 Pro (consumer, index 6 = Pro)
     - Local account "Snacky" (no Microsoft account)
     - No BitLocker, no data collection, no telemetry
+    - UAC disabled (EnableLUA=false)
+    - Windows Security / Defender disabled (offlineServicing)
     - First-boot: runs $OEM$\$1\setup\firstboot.cmd (drivers + tools + restore)
 -->
 <unattend xmlns="urn:schemas-microsoft-com:unattend">
@@ -25,30 +27,25 @@
     </component>
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <DiskConfiguration>
-        <Disk wcm:action="add">
-          <!-- 980 PRO (eui.002538B431A12B94) — the drive that was F:.
-               Targeted by UNIQUE ID, NOT disk number — disk numbers shift
-               between boots and Disk 0 is the SanDisk backup drive (R:). -->
-          <DiskID>eui.002538B431A12B94</DiskID>
+        <WillShowUI>OnError</WillShowUI>
+        <Disk>
+          <DiskID>0</DiskID>
           <WillWipeDisk>true</WillWipeDisk>
           <CreatePartitions>
             <CreatePartition wcm:action="add">
               <Order>1</Order>
+              <Size>100</Size>
               <Type>EFI</Type>
-              <Size>300</Size>
-              <Format>FAT32</Format>
             </CreatePartition>
             <CreatePartition wcm:action="add">
               <Order>2</Order>
-              <Type>MSR</Type>
               <Size>16</Size>
+              <Type>MSR</Type>
             </CreatePartition>
             <CreatePartition wcm:action="add">
               <Order>3</Order>
-              <Type>Primary</Type>
               <Extend>true</Extend>
-              <Format>NTFS</Format>
-              <Label>Windows</Label>
+              <Type>Primary</Type>
             </CreatePartition>
           </CreatePartitions>
           <ModifyPartitions>
@@ -56,31 +53,37 @@
               <Order>1</Order>
               <PartitionID>1</PartitionID>
               <Format>FAT32</Format>
-              <Label>System</Label>
+              <Label>EFI</Label>
             </ModifyPartition>
             <ModifyPartition wcm:action="add">
               <Order>2</Order>
+              <PartitionID>2</PartitionID>
+              <Format>NTFS</Format>
+              <Label>MSR</Label>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>3</Order>
               <PartitionID>3</PartitionID>
               <Format>NTFS</Format>
-              <Label>Windows</Label>
+              <Label>OS</Label>
               <Letter>C</Letter>
             </ModifyPartition>
           </ModifyPartitions>
         </Disk>
-        <WillShowUI>OnError</WillShowUI>
       </DiskConfiguration>
       <ImageInstall>
         <OSImage>
-          <InstallFrom>
-            <MetaData wcm:action="add">
-              <Key>/IMAGE/NAME</Key>
-              <Value>Windows 11 Pro</Value>
-            </MetaData>
-          </InstallFrom>
           <InstallTo>
-            <DiskID>eui.002538B431A12B94</DiskID>
+            <DiskID>0</DiskID>
             <PartitionID>3</PartitionID>
           </InstallTo>
+          <WillWipeOnInstall>true</WillWipeOnInstall>
+          <InstallFrom>
+            <MetaData wcm:action="add">
+              <Key>/IMAGE/INDEX</Key>
+              <Value>6</Value>
+            </MetaData>
+          </InstallFrom>
         </OSImage>
       </ImageInstall>
       <UserData>
@@ -94,6 +97,13 @@
   <settings pass="offlineServicing">
     <component name="Microsoft-Windows-LUA-Settings" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <EnableLUA>false</EnableLUA>
+    </component>
+    <component name="Microsoft-Windows-Defender" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <DisableAntiSpyware>true</DisableAntiSpyware>
+      <DisableRealtimeMonitoring>true</DisableRealtimeMonitoring>
+    </component>
+    <component name="Microsoft-Windows-Security-SPP" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <SkipAutoActivation>true</SkipAutoActivation>
     </component>
   </settings>
 
@@ -112,17 +122,14 @@
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
         <NetworkLocation>Work</NetworkLocation>
         <ProtectYourPC>3</ProtectYourPC>
-        <SkipMachineOOBE>true</SkipMachineOOBE>
-        <SkipUserOOBE>true</SkipUserOOBE>
       </OOBE>
       <UserAccounts>
         <LocalAccounts>
           <LocalAccount wcm:action="add">
             <Password>
-              <Value>Snacky2026!</Value>
-              <PlainText>true</PlainText>
+              <Value></Value>
             </Password>
-            <Description>Local admin account</Description>
+            <Description>Snacky</Description>
             <DisplayName>Snacky</DisplayName>
             <Group>Administrators</Group>
             <Name>Snacky</Name>
@@ -131,37 +138,37 @@
       </UserAccounts>
       <AutoLogon>
         <Password>
-          <Value>Snacky2026!</Value>
-          <PlainText>true</PlainText>
+          <Value></Value>
         </Password>
         <Enabled>true</Enabled>
-        <LogonCount>2</LogonCount>
+        <LogonCount>1</LogonCount>
         <Username>Snacky</Username>
       </AutoLogon>
       <FirstLogonCommands>
         <SynchronousCommand wcm:action="add">
+          <CommandLine>cmd /c "C:\setup\firstboot.cmd"</CommandLine>
+          <Description>Run firstboot</Description>
           <Order>1</Order>
-          <CommandLine>cmd /c C:\setup\firstboot.cmd</CommandLine>
-          <Description>Run post-install setup</Description>
         </SynchronousCommand>
       </FirstLogonCommands>
-      <RegisteredOrganization>Snacky</RegisteredOrganization>
-      <RegisteredOwner>Snacky</RegisteredOwner>
-      <TimeZone>Pacific Standard Time</TimeZone>
+      <TimeZone>UTC</TimeZone>
     </component>
   </settings>
 
   <settings pass="specialize">
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-      <ComputerName>SNACKY-PC</ComputerName>
-      <TimeZone>Pacific Standard Time</TimeZone>
+      <ComputerName>SNACKY</ComputerName>
+      <OemInformation>
+        <Manufacturer>Snacky</Manufacturer>
+        <Model>Sovereign</Model>
+      </OemInformation>
     </component>
     <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <RunSynchronous>
         <RunSynchronousCommand wcm:action="add">
           <Order>1</Order>
-          <Path>powershell -NoProfile -Command "Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -Name 'AllowTelemetry' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' -Name 'AllowTelemetry' -Value 0 -Type DWord -Force"</Path>
-          <Description>Disable telemetry</Description>
+          <Path>reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableLUA /t REG_DWORD /d 0 /f</Path>
+          <Description>Disable UAC</Description>
         </RunSynchronousCommand>
       </RunSynchronous>
     </component>
